@@ -59,6 +59,7 @@ kotlin {
         pod("FirebaseFirestore") { version = "~> 11.0" }
         pod("FirebaseMessaging") { version = "~> 11.0" }
         pod("FirebaseFunctions") { version = "~> 11.0" }
+        pod("FirebaseFirestoreInternal") { version = "~> 11.0" }
     }
 }
 

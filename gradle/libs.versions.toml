@@ -20,11 +20,13 @@ room = "2.8.4"
 koin = "4.1.1"
 kotlinx-coroutines = "1.10.2"
 kotlinx-serialization = "1.10.0"
+kotlinx-datetime = "0.6.1"
 
 firebase-bom = "34.9.0"
 firebase-messaging = "24.1.2"
 firebase-crashlytics = "19.4.4"
 firebase-analytics = "22.5.0"
+firebase-firestore = "25.1.4"
 firebase-auth = "23.2.1"
 
 firebase-crashlytics-plugin = "3.0.6"
@@ -72,6 +74,7 @@ firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "fir
 firebase-messaging-ktx = { module = "com.google.firebase:firebase-messaging-ktx", version.ref = "firebase-messaging" }
 firebase-crashlytics-ktx = { module = "com.google.firebase:firebase-crashlytics-ktx", version.ref = "firebase-crashlytics" }
 firebase-analytics-ktx = { module = "com.google.firebase:firebase-analytics-ktx", version.ref = "firebase-analytics" }
+firebase-firestore = { module = "com.google.firebase:firebase-firestore-ktx", version.ref = "firebase-firestore" }
 firebase-auth-ktx = { module = "com.google.firebase:firebase-auth-ktx", version.ref = "firebase-auth" }
 
 # Koin (DI)
@@ -83,6 +86,9 @@ koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", ver
 # Room
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+
+#datetime
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 
 
 [plugins]
@@ -104,6 +110,7 @@ androidx-room = { id = "androidx.room", version.ref = "room" }
 firebase-android = [
     "firebase-messaging-ktx",
     "firebase-analytics-ktx",
+    "firebase-firestore",
     "firebase-auth-ktx",
 ]
 
