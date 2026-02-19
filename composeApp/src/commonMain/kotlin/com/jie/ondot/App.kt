@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.Color
 import com.jie.ondot.auth.AuthScreen
 import com.jie.ondot.auth.AuthViewModel
 import com.jie.ondot.model.AuthState
+import com.jie.ondot.pair.PairScreen
+import com.jie.ondot.pair.PairViewModel
 import com.jie.ondot.status.StatusScreen
 import com.jie.ondot.theme.ColorBackground
 import org.koin.compose.viewmodel.koinViewModel
@@ -39,10 +41,22 @@ fun App() {
                 }
 
                 is AuthState.Authenticated -> {
-                    StatusScreen(
-                        partnerUid = "임시uid",   // 4단계 가족연결 완성 후 교체
-                        partnerName = "엄마"       // 임시
-                    )
+                    val pairViewModel = koinViewModel<PairViewModel>()
+                    val myPair by pairViewModel.myPair.collectAsState(initial = null)
+
+                    if (myPair == null) {
+                        // 연결된 가족 없음 → 연결 화면
+                        PairScreen(viewModel = pairViewModel)
+                    } else {
+                        // 연결됨 → 홈 화면
+                        val myUid = (authState as AuthState.Authenticated).uid
+                        val partnerUid = myPair!!.members.first { it != myUid }
+
+                        StatusScreen(
+                            partnerUid = partnerUid,
+                            partnerName = "가족"  // 5단계에서 실제 이름으로 교체
+                        )
+                    }
                 }
 
                 is AuthState.Loading -> {
