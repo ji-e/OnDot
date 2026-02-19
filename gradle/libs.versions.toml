@@ -14,7 +14,7 @@ junit = "4.13.2"
 kotlin = "2.3.0"
 ktor = "3.3.3"
 logback = "1.5.24"
-material3 = "1.10.0-alpha05"
+material3 = "1.9.0"
 ksp = "2.3.4"
 room = "2.8.4"
 koin = "4.1.1"
@@ -78,11 +78,11 @@ firebase-auth-ktx = { module = "com.google.firebase:firebase-auth-ktx", version.
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
 koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
+koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" }
 
 # Room
-androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
-androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
-androidx-room-sqlite-wrapper = { module = "androidx.room:room-sqlite-wrapper", version.ref = "room" }
+room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 
 
 [plugins]
@@ -109,7 +109,8 @@ firebase-android = [
 
 koin-common = [
     "koin-core",
-    "koin-compose"
+    "koin-compose",
+    "koin-compose-viewmodel"
 ]
 
 ktor-common = [
