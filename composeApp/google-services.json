@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "981186370851",
+    "project_id": "ondot-9c84d",
+    "storage_bucket": "ondot-9c84d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:981186370851:android:0f20d35876e85876a18096",
+        "android_client_info": {
+          "package_name": "com.jie.ondot"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD4ABBGFOLYeQhw8Sj8FQm68BW61zEZ3x8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
