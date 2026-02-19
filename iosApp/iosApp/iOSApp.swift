@@ -1,10 +1,13 @@
 import SwiftUI
-import Firebase
+import FirebaseCore
+import ComposeApp
 
 @main
 struct iOSApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
+
     init() {
-        FirebaseApp.configure()
+        KoinInitializerKt.doInitKoin()
     }
 
     var body: some Scene {

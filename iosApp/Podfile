@@ -1,0 +1,15 @@
+platform :ios, '16.0'
+
+target 'iosApp' do
+  use_frameworks!
+
+  # shared 모듈 연결
+  pod 'shared', :path => '../shared'
+
+  # 필요한 Firebase 라이브러리 추가
+  pod 'FirebaseAuth'
+  pod 'FirebaseCrashlytics'
+  pod 'FirebaseFirestore'
+  pod 'FirebaseMessaging'
+  pod 'FirebaseFunctions'
+end
