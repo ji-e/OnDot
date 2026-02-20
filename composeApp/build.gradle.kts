@@ -17,7 +17,7 @@ kotlin {
     }
 
     listOf(
-        iosArm64(),
+//        iosArm64()
         iosSimulatorArm64()
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
@@ -25,26 +25,36 @@ kotlin {
             isStatic = false
         }
 
-        val derivedData = System.getenv("CONFIGURATION_BUILD_DIR")
-            ?: "${System.getProperty("user.home")}/Library/Developer/Xcode/DerivedData/iosApp-efxwbkvexqvoqucgsvfafwfyrufo/Build/Products/Debug-iphonesimulator"
-
         iosTarget.binaries.all {
+            freeCompilerArgs += listOf(
+                "-Xoverride-konan-properties=osVersionMin.ios_simulator_arm64=16.0"
+            )
+
+            val derivedData = System.getenv("CONFIGURATION_BUILD_DIR")
+                ?: "${System.getProperty("user.home")}/Library/Developer/Xcode/DerivedData/iosApp-efxwbkvexqvoqucgsvfafwfyrufo/Build/Products/Debug-iphonesimulator"
+
             linkerOpts(
                 "-F$derivedData/FirebaseAuth",
                 "-F$derivedData/FirebaseFirestore",
                 "-F$derivedData/FirebaseFunctions",
                 "-F$derivedData/FirebaseMessaging",
-                "-F$derivedData/FirebaseFirestoreInternal"
+                "-F$derivedData/FirebaseFirestoreInternal",
+                "-F$derivedData/FirebaseCore",
+                "-F$derivedData/FirebaseCoreInternal",
+                "-F$derivedData/FirebaseCoreExtension",
+                "-F$derivedData/FirebaseAppCheckInterop",
+                "-F$derivedData/FirebaseAuthInterop",
+                "-F$derivedData/GoogleUtilities",
+                "-F$derivedData/GTMSessionFetcher",
+                "-F$derivedData/RecaptchaInterop",
             )
         }
     }
 
     sourceSets {
         androidMain.dependencies {
-//            implementation(libs.firebase.messaging.ktx)
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
-//            implementation(libs.firebase.crashlytics.ktx)
             implementation(libs.koin.android)
             implementation(libs.firebase.messaging)
             implementation(libs.firebase.crashlytics)
@@ -62,6 +72,8 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.bundles.koin.common)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.kotlinx.atomicfu)
+            implementation(libs.napier)
             implementation(projects.shared)
         }
 

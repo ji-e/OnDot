@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -16,17 +17,32 @@ kotlin {
         }
     }
 
-    listOf(
-        iosX64(),
-        iosArm64(),
-        iosSimulatorArm64()
-    ).forEach { iosTarget ->
-        iosTarget.binaries.framework {
+//    iosArm64()
+    iosSimulatorArm64()
+
+    cocoapods {
+        summary = "Shared module for OnDot"
+        homepage = "https://github.com/jie/ondot"
+        version = "1.0"
+        ios.deploymentTarget = "16.0"  // Podfile이랑 통일
+
+        framework {
             baseName = "shared"
+            isStatic = true
         }
+
+        xcodeConfigurationToNativeBuildType["Debug"] = NativeBuildType.DEBUG
+        xcodeConfigurationToNativeBuildType["Release"] = NativeBuildType.RELEASE
+
+//        pod("FirebaseCore") { version = "~> 12.9.0" }
+        pod("FirebaseAuth") { version = "~> 12.9.0" }
+        pod("FirebaseFirestore") { version = "~> 12.9.0" }
+        pod("FirebaseMessaging") { version = "~> 12.9.0" }
+        pod("FirebaseFunctions") { version = "~> 12.9.0" }
+        pod("FirebaseFirestoreInternal") { version = "~> 12.9.0" }
     }
 
-    jvm()
+//    jvm()
 
     sourceSets {
         androidMain.dependencies {
@@ -42,26 +58,11 @@ kotlin {
             implementation(libs.room.runtime)
             implementation(libs.bundles.koin.common)
             implementation(libs.bundles.ktor.common)
+            implementation(libs.lifecycle.viewmodel.savedstate)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
-    }
-
-    cocoapods {
-        summary = "OnDot Shared Module"
-        homepage = "https://ondot.app"
-        version = "1.0"
-        ios.deploymentTarget = "16.0"
-        podfile = project.file("../iosApp/Podfile")
-
-        val firebaseVersion = "~> 11.0"
-        pod("FirebaseCore") { version = firebaseVersion }
-        pod("FirebaseAuth") { version = firebaseVersion }
-        pod("FirebaseFirestore") { version = firebaseVersion }
-        pod("FirebaseMessaging") { version = firebaseVersion }
-        pod("FirebaseFunctions") { version = firebaseVersion }
-        pod("FirebaseFirestoreInternal") { version = firebaseVersion }
     }
 }
 
@@ -82,11 +83,8 @@ room {
 }
 
 dependencies {
-    // Kotlin Multiplatform에서 Firebase BoM을 가장 안정적으로 적용하는 방식입니다.
     add("androidMainImplementation", platform(libs.firebase.bom))
-
     add("kspAndroid", libs.room.compiler)
-    add("kspIosX64", libs.room.compiler)
-    add("kspIosArm64", libs.room.compiler)
+//    add("kspIosArm64", libs.room.compiler)
     add("kspIosSimulatorArm64", libs.room.compiler)
 }
