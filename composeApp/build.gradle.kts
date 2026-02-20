@@ -41,11 +41,14 @@ kotlin {
 
     sourceSets {
         androidMain.dependencies {
-            implementation(libs.firebase.messaging.ktx)
+//            implementation(libs.firebase.messaging.ktx)
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
-            implementation(libs.firebase.crashlytics.ktx)
+//            implementation(libs.firebase.crashlytics.ktx)
             implementation(libs.koin.android)
+            implementation(libs.firebase.messaging)
+            implementation(libs.firebase.crashlytics)
+            implementation(libs.firebase.analytics)
         }
 
         commonMain.dependencies {
@@ -96,5 +99,7 @@ android {
 }
 
 dependencies {
+    add("androidMainImplementation", platform(libs.firebase.bom))
+    implementation(libs.play.services.base)
     debugImplementation(libs.compose.uiTooling)
 }

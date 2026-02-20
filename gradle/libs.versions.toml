@@ -31,6 +31,8 @@ firebase-auth = "23.2.1"
 
 firebase-crashlytics-plugin = "3.0.6"
 google-services = "4.4.4"
+play-services-base = "18.5.0"
+
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -71,11 +73,12 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 
 # Firebase (Android)
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
-firebase-messaging-ktx = { module = "com.google.firebase:firebase-messaging-ktx", version.ref = "firebase-messaging" }
-firebase-crashlytics-ktx = { module = "com.google.firebase:firebase-crashlytics-ktx", version.ref = "firebase-crashlytics" }
-firebase-analytics-ktx = { module = "com.google.firebase:firebase-analytics-ktx", version.ref = "firebase-analytics" }
-firebase-firestore = { module = "com.google.firebase:firebase-firestore-ktx", version.ref = "firebase-firestore" }
-firebase-auth-ktx = { module = "com.google.firebase:firebase-auth-ktx", version.ref = "firebase-auth" }
+firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
+firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
+firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
+firebase-firestore = { module = "com.google.firebase:firebase-firestore" }
+firebase-auth = { module = "com.google.firebase:firebase-auth" }
+play-services-base = { module = "com.google.android.gms:play-services-base", version.ref = "play-services-base" }
 
 # Koin (DI)
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
@@ -108,10 +111,10 @@ androidx-room = { id = "androidx.room", version.ref = "room" }
 
 [bundles]
 firebase-android = [
-    "firebase-messaging-ktx",
-    "firebase-analytics-ktx",
+    "firebase-messaging",
+    "firebase-analytics",
     "firebase-firestore",
-    "firebase-auth-ktx",
+    "firebase-auth",
 ]
 
 koin-common = [
