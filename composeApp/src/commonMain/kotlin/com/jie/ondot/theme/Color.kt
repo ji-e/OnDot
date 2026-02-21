@@ -4,14 +4,15 @@ import androidx.compose.ui.graphics.Color
 
 
 object ColorGray {
-    val Gray_700 = Color(0xFF2E2E2E)
-    val Gray_600 = Color(0xFF5C5C5C)
-    val Gray_500 = Color(0xFFA0A0A0)
-    val Gray_400 = Color(0xFFBFC4CB)
-    val Gray_300 = Color(0xFFDADEE4)
-    val Gray_200 = Color(0xFFEEF0F5)
-    val Gray_100 = Color(0xFFF9F9FB)
+    val Gray_700 = Color(0xFF2E2A27) // 차콜 브라운
+    val Gray_600 = Color(0xFF5C5249) // 웜 브라운 그레이
+    val Gray_500 = Color(0xFFA09288) // 로즈 그레이
+    val Gray_400 = Color(0xFFC4BCB4) // 웜 실버
+    val Gray_300 = Color(0xFFDED8D0) // 웜 라이트 그레이
+    val Gray_200 = Color(0xFFEEEAE4) // 크림 그레이
+    val Gray_100 = Color(0xFFF9F7F4) // 오프화이트
     val White = Color(0xFFFFFFFF)
+    val Transparent = Color(0x00000000)
 }
 
 object ColorPrimary {

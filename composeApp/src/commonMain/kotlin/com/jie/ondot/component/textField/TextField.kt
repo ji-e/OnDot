@@ -134,17 +134,17 @@ fun ODTextField(
 
     val defaultColor = ColorGray.Gray_700
     val errorColor = ColorPrimary.Primary_500
-    val disabledColor = ColorGray.Gray_100
-    val placeholderColor = ColorGray.Gray_300
+    val disabledColor = ColorGray.Gray_200
+    val placeholderColor = ColorGray.Gray_500
     val colors = TextFieldDefaults.colors().copy(
         focusedTextColor = defaultColor,
         disabledTextColor = disabledColor,
         unfocusedTextColor = defaultColor,
         errorTextColor = defaultColor,
-        focusedContainerColor = ColorGray.White,
-        disabledContainerColor = ColorGray.White,
-        unfocusedContainerColor = ColorGray.White,
-        errorContainerColor = ColorGray.White,
+        focusedContainerColor = ColorGray.Transparent,
+        disabledContainerColor = ColorGray.Transparent,
+        unfocusedContainerColor = ColorGray.Transparent,
+        errorContainerColor = ColorGray.Transparent,
         cursorColor = ColorPrimary.Primary_500,
         errorCursorColor = errorColor,
         textSelectionColors = TextSelectionColors(
@@ -226,7 +226,7 @@ fun ODTextField(
                                 if (isCount) {
                                     ODText(
                                         text = "${value.text.length}/$maxLength",
-                                        style = Typography().bodyMedium.copy(color = placeholderColor)
+                                        color = placeholderColor
                                     )
                                 }
                             }
