@@ -6,28 +6,28 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.jie.ondot.auth.AuthScreen
-import com.jie.ondot.auth.AuthViewModel
+import com.jie.ondot.feature.auth.AuthScreen
+import com.jie.ondot.feature.auth.AuthViewModel
 import com.jie.ondot.model.AuthState
 import com.jie.ondot.pair.PairScreen
 import com.jie.ondot.pair.PairViewModel
 import com.jie.ondot.status.StatusScreen
-import com.jie.ondot.theme.ColorBackground
+import com.jie.ondot.theme.ColorGray
+import com.jie.ondot.theme.OnDotTheme
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun App() {
-    MaterialTheme {
+    OnDotTheme {
         Column(
             modifier = Modifier
-                .background(ColorBackground.Background_700)
+                .background(ColorGray.White)
                 .safeContentPadding()
                 .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
