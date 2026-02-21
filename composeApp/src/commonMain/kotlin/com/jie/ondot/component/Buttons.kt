@@ -48,7 +48,7 @@ fun ODButton(
     val focusManager = LocalFocusManager.current
 
     val defaultColor = ColorGray.Gray_700
-    val disabledColor = ColorGray.Gray_300
+    val disabledColor = ColorGray.Gray_400
 
     when (buttonStyle) {
         ButtonStyle.ELEVATED -> {
