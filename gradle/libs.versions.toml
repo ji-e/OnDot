@@ -35,6 +35,8 @@ firebase-crashlytics-plugin = "3.0.6"
 google-services = "4.4.4"
 play-services-base = "18.5.0"
 
+compottie = "2.0.0-rc01"
+
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -101,6 +103,9 @@ room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 
 #datetime
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+
+compottie = { module = "io.github.alexzhirkevich:compottie", version.ref = "compottie" }
+compottie-dot = { module = "io.github.alexzhirkevich:compottie-dot", version.ref = "compottie" }
 
 
 [plugins]
