@@ -33,9 +33,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun PairScreen(viewModel: PairViewModel) {
+fun PairScreen(
+    viewModel: PairViewModel = koinViewModel()
+) {
     val uiState by viewModel.uiState.collectAsState()
     val inviteCode by viewModel.inviteCode.collectAsState()
     var inputCode by remember { mutableStateOf("") }
