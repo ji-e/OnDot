@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -27,6 +28,7 @@ fun ODText(
     text: AnnotatedString,
     style: TextStyle = Typography().bodyMedium,
     color: Color = ColorGray.Gray_700,
+    fontFamily: FontFamily? = null,
     fontWeight: FontWeight? = null,
     fontSize: TextUnit? = null,
     modifier: Modifier = Modifier,
@@ -51,7 +53,7 @@ fun ODText(
         maxLines = maxLines,
         overflow = overflow,
         textAlign = textAlign,
-        fontFamily = wantedSansFontFamily(),
+        fontFamily = fontFamily ?: wantedSansFontFamily(),
         textDecoration = textDecoration,
     )
 }
@@ -61,6 +63,7 @@ fun ODText(
     text: String,
     style: TextStyle = Typography().bodyMedium,
     color: Color = ColorGray.Gray_700,
+    fontFamily: FontFamily? = null,
     fontWeight: FontWeight? = null,
     fontSize: TextUnit? = null,
     modifier: Modifier = Modifier,
@@ -87,7 +90,7 @@ fun ODText(
         overflow = overflow,
         textAlign = textAlign,
         textDecoration = textDecoration,
-        fontFamily = wantedSansFontFamily(),
+        fontFamily = fontFamily ?: wantedSansFontFamily(),
         autoSize = autoSize
     )
 }
