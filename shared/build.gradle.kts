@@ -59,6 +59,7 @@ kotlin {
             implementation(libs.bundles.koin.common)
             implementation(libs.bundles.ktor.common)
             implementation(libs.lifecycle.viewmodel.savedstate)
+            implementation(libs.napier)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
