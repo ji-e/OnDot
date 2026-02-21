@@ -43,4 +43,10 @@ class StatusViewModel(
 
     fun observePartner(partnerUid: String) =
         statusRepository.observePartnerStatus(partnerUid)
+
+    fun logout(){
+        viewModelScope.launch {
+            authRepository.signOut()
+        }
+    }
 }

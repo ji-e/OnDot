@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jie.ondot.component.ODIconButton
 import com.jie.ondot.component.ODText
+import com.jie.ondot.theme.ColorBackground
 import com.jie.ondot.theme.ColorGray
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,7 +65,7 @@ fun ODTopBar(
             }
         },
         colors = TopAppBarDefaults.topAppBarColors().copy(
-            containerColor = ColorGray.White,
+            containerColor = ColorBackground.Background_700,
             navigationIconContentColor = ColorGray.Gray_700
         )
     )

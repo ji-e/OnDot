@@ -6,12 +6,15 @@ import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.google.firebase.messaging.FirebaseMessaging
 import com.jie.ondot.repository.StatusRepository
+import io.github.aakira.napier.DebugAntilog
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
@@ -25,13 +28,26 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Napier 초기화
+        Napier.base(DebugAntilog())
+
         loadKoinModules(
             module {
                 single<android.app.Activity> { this@MainActivity }
             }
         )
 
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            ),
+            navigationBarStyle = SystemBarStyle.light(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            )
+        )
+
         setContent {
             App()
         }
@@ -62,8 +78,9 @@ class MainActivity : ComponentActivity() {
                         try {
                             statusRepository.saveFcmToken(token)
                             prefs.edit().putString("fcm_token", token).apply()
+                            Napier.d("FCM token saved: $token")
                         } catch (e: Exception) {
-                            e.printStackTrace()
+                            Napier.e("FCM token save failed", e)
                         }
                     }
                 }

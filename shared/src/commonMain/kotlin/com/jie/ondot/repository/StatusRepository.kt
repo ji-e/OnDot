@@ -12,4 +12,7 @@ interface StatusRepository {
 
     // FCM 토큰 저장
     suspend fun saveFcmToken(token: String): Result<Unit>
+    
+    // FCM 토큰 가져오기
+    suspend fun getFcmToken(): String?
 }

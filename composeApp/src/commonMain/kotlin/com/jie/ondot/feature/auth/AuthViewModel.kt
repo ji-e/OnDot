@@ -3,11 +3,13 @@ package com.jie.ondot.feature.auth
 import androidx.lifecycle.viewModelScope
 import com.jie.ondot.base.BaseViewModel
 import com.jie.ondot.repository.AuthRepository
+import com.jie.ondot.repository.StatusRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class AuthViewModel(
     private val authRepository: AuthRepository,
+    private val statusRepository: StatusRepository,
 ) : BaseViewModel<AuthUiState>() {
     val authState = authRepository.authState
 
@@ -42,7 +44,15 @@ class AuthViewModel(
             reduceState { AuthUiState.Loading }
             authRepository.verifyCode(verificationId, code)
                 .onSuccess {
-                    // 인증 성공 시 추가 작업이 필요할 수 있음
+                    val uid = authRepository.getCurrentUid() ?: ""
+                    reduceState { AuthUiState.Authenticated(uid) }
+                    postSideEffect { AuthSideEffect.NavigateToJoin }
+
+                    // FCM 토큰 저장
+                    val token = statusRepository.getFcmToken()
+                    if (token != null) {
+                        statusRepository.saveFcmToken(token)
+                    }
                 }
                 .onFailure { e ->
                     reduceState { AuthUiState.Error(e.message ?: "인증 실패") }
@@ -56,13 +66,17 @@ class AuthViewModel(
             is AuthUiState.PhoneInput -> {
                 reduceState { AuthUiState.Login }
             }
+
             is AuthUiState.CodeInput -> {
                 reduceState { AuthUiState.PhoneInput }
             }
+
             is AuthUiState.Error -> {
                 reduceState { AuthUiState.Login }
             }
-            else -> { /* No back action for other states */ }
+
+            else -> { /* No back action for other states */
+            }
         }
     }
 

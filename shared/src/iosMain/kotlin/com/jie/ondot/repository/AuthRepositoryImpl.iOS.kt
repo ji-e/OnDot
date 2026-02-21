@@ -4,29 +4,50 @@ import cocoapods.FirebaseAuth.FIRAuth
 import cocoapods.FirebaseAuth.FIRPhoneAuthProvider
 import com.jie.ondot.model.AuthState
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSUserDefaults
 import kotlin.coroutines.resume
 
 @OptIn(ExperimentalForeignApi::class)
-class AuthRepositoryImpl : AuthRepository {
+class AuthRepositoryImpl(
+    private val userRepository: UserRepository
+) : AuthRepository {
     private val auth by lazy { FIRAuth.auth() }
     private val provider by lazy { FIRPhoneAuthProvider.provider() }
+    private val repositoryScope = CoroutineScope(Dispatchers.Main)
 
-    private val _authState by lazy {
-        MutableStateFlow<AuthState>(
-            if (auth.currentUser() != null)
-                AuthState.Authenticated(auth.currentUser()!!.uid())
-            else
-                AuthState.Unauthenticated
-        )
+    private val _authState = MutableStateFlow<AuthState>(AuthState.Loading)
+    override val authState: StateFlow<AuthState> = _authState.asStateFlow()
+
+    init {
+        checkInitialAuthState()
     }
-    override val authState by lazy { _authState.asStateFlow() }
+
+    private fun checkInitialAuthState() {
+        val currentUser = auth.currentUser()
+        if (currentUser != null) {
+            val uid = currentUser.uid()
+            repositoryScope.launch {
+                val hasName = userRepository.hasName(uid)
+                _authState.value = AuthState.Authenticated(
+                    uid = uid,
+                    hasName = hasName
+                )
+            }
+        } else {
+            _authState.value = AuthState.Unauthenticated
+        }
+    }
 
     override suspend fun sendVerificationCode(
         phoneNumber: String,
-    ): Result<String> = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+    ): Result<String> = suspendCancellableCoroutine { cont ->
 
         provider.verifyPhoneNumber(
             phoneNumber = phoneNumber,
@@ -49,7 +70,7 @@ class AuthRepositoryImpl : AuthRepository {
     override suspend fun verifyCode(
         verificationId: String,
         code: String,
-    ): Result<Unit> = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+    ): Result<Unit> = suspendCancellableCoroutine { cont ->
 
         val credential = provider
             .credentialWithVerificationID(verificationId, verificationCode = code)
@@ -61,8 +82,15 @@ class AuthRepositoryImpl : AuthRepository {
                 cont.resume(Result.failure(Exception(errorMsg)))
             } else {
                 val uid = result?.user()?.uid() ?: ""
-                _authState.value = AuthState.Authenticated(uid)
-                cont.resume(Result.success(Unit))
+                
+                repositoryScope.launch {
+                    val hasName = userRepository.hasName(uid)
+                    _authState.value = AuthState.Authenticated(
+                        uid = uid,
+                        hasName = hasName
+                    )
+                    cont.resume(Result.success(Unit))
+                }
             }
         }
     }

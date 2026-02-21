@@ -1,39 +1,59 @@
 package com.jie.ondot.repository
 
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.PhoneAuthCredential
+import com.google.firebase.auth.PhoneAuthOptions
+import com.google.firebase.auth.PhoneAuthProvider
 import com.jie.ondot.model.AuthState
+import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
 class AuthRepositoryImpl(
     private val activity: android.app.Activity,
+    private val userRepository: UserRepository,
 ) : AuthRepository {
 
-    private val auth = com.google.firebase.auth.FirebaseAuth.getInstance()
+    private val auth = FirebaseAuth.getInstance()
+    private val repositoryScope = CoroutineScope(Dispatchers.Main)
 
-    private val _authState = kotlinx.coroutines.flow.MutableStateFlow<AuthState>(
-        if (auth.currentUser != null)
-            AuthState.Authenticated(auth.currentUser!!.uid)
-        else
-            AuthState.Unauthenticated
-    )
+    private val _authState = MutableStateFlow<AuthState>(AuthState.Loading)
     override val authState: StateFlow<AuthState> = _authState.asStateFlow()
+
+    init {
+        checkInitialAuthState()
+    }
+
+    private fun checkInitialAuthState() {
+        val currentUser = auth.currentUser
+        if (currentUser != null) {
+            repositoryScope.launch {
+                val hasName = userRepository.hasName(currentUser.uid)
+                _authState.value = AuthState.Authenticated(
+                    uid = currentUser.uid,
+                    hasName = hasName
+                )
+            }
+        } else {
+            _authState.value = AuthState.Unauthenticated
+        }
+    }
 
     override suspend fun sendVerificationCode(
         phoneNumber: String,
-    ): Result<String> = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
-
-        val options = com.google.firebase.auth.PhoneAuthOptions.newBuilder(auth)
-            .setPhoneNumber(phoneNumber)          // +82 형식
+    ): Result<String> = suspendCancellableCoroutine { cont ->
+        val options = PhoneAuthOptions.newBuilder(auth)
+            .setPhoneNumber(phoneNumber)
             .setTimeout(60L, java.util.concurrent.TimeUnit.SECONDS)
             .setActivity(activity)
-            .setCallbacks(object :
-                com.google.firebase.auth.PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
-
-                override fun onVerificationCompleted(
-                    credential: com.google.firebase.auth.PhoneAuthCredential,
-                ) {
-                    // 자동 인증 (Android만 가능)
+            .setCallbacks(object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
+                override fun onVerificationCompleted(credential: PhoneAuthCredential) {
                     signInWithCredential(credential)
                 }
 
@@ -41,34 +61,37 @@ class AuthRepositoryImpl(
                     cont.resume(Result.failure(e))
                 }
 
-                override fun onCodeSent(
-                    verificationId: String,
-                    token: com.google.firebase.auth.PhoneAuthProvider.ForceResendingToken,
-                ) {
+                override fun onCodeSent(verificationId: String, token: PhoneAuthProvider.ForceResendingToken) {
                     cont.resume(Result.success(verificationId))
                 }
             }).build()
-
-        com.google.firebase.auth.PhoneAuthProvider.verifyPhoneNumber(options)
+        PhoneAuthProvider.verifyPhoneNumber(options)
     }
 
     override suspend fun verifyCode(
         verificationId: String,
         code: String,
-    ): Result<Unit> = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
-        val credential = com.google.firebase.auth.PhoneAuthProvider
-            .getCredential(verificationId, code)
+    ): Result<Unit> = suspendCancellableCoroutine { cont ->
+        val credential = PhoneAuthProvider.getCredential(verificationId, code)
         signInWithCredential(credential, cont)
     }
 
     private fun signInWithCredential(
-        credential: com.google.firebase.auth.PhoneAuthCredential,
-        cont: kotlinx.coroutines.CancellableContinuation<Result<Unit>>? = null,
+        credential: PhoneAuthCredential,
+        cont: CancellableContinuation<Result<Unit>>? = null,
     ) {
         auth.signInWithCredential(credential)
-            .addOnSuccessListener {
-                _authState.value = AuthState.Authenticated(auth.currentUser!!.uid)
-                cont?.resume(Result.success(Unit))
+            .addOnSuccessListener { result ->
+                val uid = auth.currentUser?.uid ?: ""
+                
+                repositoryScope.launch {
+                    val hasName = userRepository.hasName(uid)
+                    _authState.value = AuthState.Authenticated(
+                        uid = uid,
+                        hasName = hasName
+                    )
+                    cont?.resume(Result.success(Unit))
+                }
             }
             .addOnFailureListener { e ->
                 _authState.value = AuthState.Error(e.message ?: "인증 실패")
