@@ -1,0 +1,15 @@
+package com.jie.ondot.repository
+
+import com.jie.ondot.model.Status
+import kotlinx.coroutines.flow.Flow
+
+interface StatusRepository {
+    // 내 상태 전송
+    suspend fun sendStatus(emoji: String): Result<Unit>
+
+    // 상대방 최신 상태 구독 (실시간)
+    fun observePartnerStatus(partnerUid: String): Flow<Status?>
+
+    // FCM 토큰 저장
+    suspend fun saveFcmToken(token: String): Result<Unit>
+}

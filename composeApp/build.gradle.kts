@@ -33,17 +33,22 @@ kotlin {
                 "-F$derivedData/FirebaseAuth",
                 "-F$derivedData/FirebaseFirestore",
                 "-F$derivedData/FirebaseFunctions",
-                "-F$derivedData/FirebaseMessaging"
+                "-F$derivedData/FirebaseMessaging",
+                "-F$derivedData/FirebaseFirestoreInternal"
             )
         }
     }
 
     sourceSets {
         androidMain.dependencies {
+//            implementation(libs.firebase.messaging.ktx)
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
-            implementation(libs.firebase.crashlytics.ktx)
+//            implementation(libs.firebase.crashlytics.ktx)
             implementation(libs.koin.android)
+            implementation(libs.firebase.messaging)
+            implementation(libs.firebase.crashlytics)
+            implementation(libs.firebase.analytics)
         }
 
         commonMain.dependencies {
@@ -56,6 +61,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.bundles.koin.common)
+            implementation(libs.kotlinx.datetime)
             implementation(projects.shared)
         }
 
@@ -93,6 +99,7 @@ android {
 }
 
 dependencies {
+    add("androidMainImplementation", platform(libs.firebase.bom))
+    implementation(libs.play.services.base)
     debugImplementation(libs.compose.uiTooling)
 }
-

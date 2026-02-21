@@ -55,10 +55,13 @@ kotlin {
         ios.deploymentTarget = "16.0"
         podfile = project.file("../iosApp/Podfile")
 
-        pod("FirebaseAuth") { version = "~> 11.0" }
-        pod("FirebaseFirestore") { version = "~> 11.0" }
-        pod("FirebaseMessaging") { version = "~> 11.0" }
-        pod("FirebaseFunctions") { version = "~> 11.0" }
+        val firebaseVersion = "~> 11.0"
+        pod("FirebaseCore") { version = firebaseVersion }
+        pod("FirebaseAuth") { version = firebaseVersion }
+        pod("FirebaseFirestore") { version = firebaseVersion }
+        pod("FirebaseMessaging") { version = firebaseVersion }
+        pod("FirebaseFunctions") { version = firebaseVersion }
+        pod("FirebaseFirestoreInternal") { version = firebaseVersion }
     }
 }
 
@@ -79,6 +82,9 @@ room {
 }
 
 dependencies {
+    // Kotlin Multiplatform에서 Firebase BoM을 가장 안정적으로 적용하는 방식입니다.
+    add("androidMainImplementation", platform(libs.firebase.bom))
+
     add("kspAndroid", libs.room.compiler)
     add("kspIosX64", libs.room.compiler)
     add("kspIosArm64", libs.room.compiler)

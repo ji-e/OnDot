@@ -1,31 +1,40 @@
 import UIKit
-import FirebaseAuth
 import FirebaseCore
+import FirebaseAuth
+import FirebaseMessaging
+import FirebaseFirestore
 
-class AppDelegate: NSObject, UIApplicationDelegate {
+class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNotificationCenterDelegate {
 
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         FirebaseApp.configure()
-        // 푸시 알림 권한 요청
+
+        // FCM 델리게이트
+        Messaging.messaging().delegate = self
+        UNUserNotificationCenter.current().delegate = self
+
+        // 푸시 권한 요청
         UNUserNotificationCenter.current().requestAuthorization(
             options: [.alert, .sound, .badge]
         ) { _, _ in }
         application.registerForRemoteNotifications()
+
         return true
     }
 
-    // Firebase로 APNs 토큰 전달
+    // APNs 토큰 → Firebase 전달
     func application(
         _ application: UIApplication,
         didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
     ) {
         Auth.auth().setAPNSToken(deviceToken, type: .unknown)
+        Messaging.messaging().apnsToken = deviceToken
     }
 
-    // Firebase로 노티 전달
+    // Silent push → Firebase Auth 전달
     func application(
         _ application: UIApplication,
         didReceiveRemoteNotification userInfo: [AnyHashable: Any],
@@ -46,5 +55,34 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     ) -> Bool {
         if Auth.auth().canHandle(url) { return true }
         return false
+    }
+
+    // FCM 토큰 갱신 → Firestore 저장
+    func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
+        guard let token = fcmToken else { return }
+        print("✅ FCM Token: \(token)")
+
+        // KMP StatusRepository로 토큰 저장
+        // 추후 Koin으로 주입된 repository 통해 저장
+        Task {
+            await saveFcmTokenToFirestore(token: token)
+        }
+    }
+
+    private func saveFcmTokenToFirestore(token: String) async {
+        guard let uid = FirebaseAuth.Auth.auth().currentUser?.uid else { return }
+        try? await Firestore.firestore()
+            .collection("users")
+            .document(uid)
+            .setData(["fcmToken": token], merge: true)
+    }
+
+    // 포그라운드 알림 표시
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler([.banner, .sound, .badge])
     }
 }
