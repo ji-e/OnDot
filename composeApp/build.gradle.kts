@@ -74,6 +74,8 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.atomicfu)
             implementation(libs.napier)
+            implementation(libs.compottie)
+            implementation(libs.compottie.dot)
             implementation(projects.shared)
         }
 
