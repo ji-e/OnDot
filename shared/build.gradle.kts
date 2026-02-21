@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.androidx.room)
     alias(libs.plugins.kotlin.serialization)
+    kotlin("native.cocoapods")
 }
 
 kotlin {
@@ -32,21 +33,32 @@ kotlin {
             implementation(libs.ktor.client.android)
             implementation(libs.kotlinx.coroutines.android)
             implementation(libs.bundles.firebase.android)
-            implementation(libs.androidx.room.sqlite.wrapper)
             implementation(libs.koin.android)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
         }
         commonMain.dependencies {
-            implementation(libs.androidx.room.runtime)
+            implementation(libs.room.runtime)
             implementation(libs.bundles.koin.common)
             implementation(libs.bundles.ktor.common)
-            // put your Multiplatform dependencies here
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
+    }
+
+    cocoapods {
+        summary = "OnDot Shared Module"
+        homepage = "https://ondot.app"
+        version = "1.0"
+        ios.deploymentTarget = "16.0"
+        podfile = project.file("../iosApp/Podfile")
+
+        pod("FirebaseAuth") { version = "~> 11.0" }
+        pod("FirebaseFirestore") { version = "~> 11.0" }
+        pod("FirebaseMessaging") { version = "~> 11.0" }
+        pod("FirebaseFunctions") { version = "~> 11.0" }
     }
 }
 
@@ -67,15 +79,8 @@ room {
 }
 
 dependencies {
-    with(libs.androidx.room.compiler) {
-        add("kspAndroid", this)
-        add("kspIosX64", this)
-        add("kspIosArm64", this)
-        add("kspIosSimulatorArm64", this)
-    }
-}
-
-tasks.withType<androidx.room.gradle.RoomSchemaCopyTask>().configureEach {
-    val targetName = name.substringAfter("copyRoomSchemas").replaceFirstChar { it.lowercase() }
-    schemaDirectory.set(file("$projectDir/schemas/$targetName"))
+    add("kspAndroid", libs.room.compiler)
+    add("kspIosX64", libs.room.compiler)
+    add("kspIosArm64", libs.room.compiler)
+    add("kspIosSimulatorArm64", libs.room.compiler)
 }

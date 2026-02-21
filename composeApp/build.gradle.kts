@@ -22,7 +22,19 @@ kotlin {
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = "ComposeApp"
-            isStatic = true
+            isStatic = false
+        }
+
+        val derivedData = System.getenv("CONFIGURATION_BUILD_DIR")
+            ?: "${System.getProperty("user.home")}/Library/Developer/Xcode/DerivedData/iosApp-efxwbkvexqvoqucgsvfafwfyrufo/Build/Products/Debug-iphonesimulator"
+
+        iosTarget.binaries.all {
+            linkerOpts(
+                "-F$derivedData/FirebaseAuth",
+                "-F$derivedData/FirebaseFirestore",
+                "-F$derivedData/FirebaseFunctions",
+                "-F$derivedData/FirebaseMessaging"
+            )
         }
     }
 
@@ -31,6 +43,7 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
             implementation(libs.firebase.crashlytics.ktx)
+            implementation(libs.koin.android)
         }
 
         commonMain.dependencies {
@@ -42,6 +55,7 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation(libs.bundles.koin.common)
             implementation(projects.shared)
         }
 
