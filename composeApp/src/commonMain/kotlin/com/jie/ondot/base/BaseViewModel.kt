@@ -1,11 +1,8 @@
 package com.jie.ondot.base
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
@@ -16,116 +13,103 @@ import kotlinx.coroutines.launch
 
 /**
  * MVI 패턴을 적용한 화면의 기본 클래스입니다.
- * ViewModel을 상속받아 화면 전환을 관리하고, ContainerHost를 구현하여 UI 상태와 이벤트를 처리합니다.
- *
- * @param S 이 화면에서 사용할 UI 상태(UiState)의 타입
  */
 abstract class BaseViewModel<S : UiState> : ViewModel(), ContainerHost<S> {
 
-    /**
-     * KMP 환경에 맞는 CoroutineScope를 생성합니다.
-     */
-    protected val screenScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    protected val ioScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-
-    /**
-     * 화면의 초기 UI 상태를 정의합니다.
-     */
     abstract val initialState: S
 
-    /**
-     * MVI 컨테이너의 인스턴스입니다.
-     */
     override val container: Container<S> by lazy {
         RealContainer(initialState = initialState)
     }
 
     /**
-     * UI 상태를 업데이트하는 함수입니다.
+     * 상태(State)를 업데이트합니다.
      */
-    fun reduceState(
-        uiState: (uiState: S) -> S,
-    ) = event {
-        reduceState { currentState -> uiState(currentState) }
+    protected fun reduceState(reducer: (S) -> S) = event {
+        reduceState { currentState -> reducer(currentState) }
     }
 
     /**
-     * 일회성 이벤트(SideEffect)를 발생시키는 함수입니다.
+     * SideEffect를 발생시킵니다. (suspend 함수 지원)
      */
-    protected fun <SEU> postSideEffect(
-        postFunc: suspend (state: S) -> SEU,
-    ) = event {
-        screenScope.launch {
-            val sideEffectOrUnit = postFunc(state)
-            if (sideEffectOrUnit is UiSideEffect) {
-                postSideEffect(sideEffectOrUnit)
+    protected fun <SEU> postSideEffect(postFunc: suspend (state: S) -> SEU) = event {
+        viewModelScope.launch {
+            val result = postFunc(state)
+            if (result is UiSideEffect) {
+                postSideEffect(result)
             }
         }
     }
 
-    /**
-     * SideEffect를 초기 상태로 리셋합니다.
-     */
-    override fun resetSideEffect() = postSideEffect {
-        BaseUiSideEffect.Idle
-    }
+    override fun resetSideEffect() = postSideEffect { BaseUiSideEffect.Idle }
 
     override fun onCleared() {
         super.onCleared()
-        // RealContainer 리소스 정리
-        try {
-            (container as? RealContainer<S>)?.close()
-            screenScope.cancel()
-            ioScope.cancel()
-        } catch (e: Exception) {
-            println("Error closing container: $e")
+        (container as? RealContainer<S>)?.close()
+    }
+
+    // --- 공통 UI 제어 유틸리티 ---
+    fun showLoading(isShow: Boolean) = postSideEffect { BaseUiSideEffect.ShowLoading(isShow) }
+
+    fun showSnackbar(message: String) =
+        postSideEffect { BaseUiSideEffect.ShowSnackbar(message = message) }
+
+    fun hideKeyboard() = postSideEffect { BaseUiSideEffect.HideKeyboard }
+
+    /**
+     * 로딩 표시 및 키보드 제어를 포함하여 안전하게 코루틴을 실행합니다.
+     */
+    protected fun launchWithLoading(
+        shouldHideKeyboard: Boolean = true,
+        onError: (suspend (Throwable) -> Unit)? = null,
+        block: suspend CoroutineScope.() -> Unit,
+    ) {
+        viewModelScope.launch {
+            if (shouldHideKeyboard) hideKeyboard()
+            showLoading(true)
+            runCatching {
+                block()
+            }.onFailure { t ->
+                if (onError != null) onError(t)
+                else showSnackbar("오류가 발생했습니다. 잠시 후 다시 시도해주세요.")
+            }
+            showLoading(false)
         }
     }
 
-    fun showLoading(
-        isShowLoading: Boolean,
-    ) = screenScope.launch {
-        // todo: Loading 상태 처리 로직 구현
+    /**
+     * Result 객체의 성공/실패 처리를 단순화하는 확장 함수입니다.
+     */
+    protected suspend fun <T> Result<T>.handleResult(
+        onError: (suspend (Throwable) -> Unit)? = null,
+        onSuccess: suspend (T) -> Unit,
+    ) {
+        fold(
+            onSuccess = { onSuccess(it) },
+            onFailure = { t ->
+                if (onError != null) onError(t)
+                else showSnackbar("오류가 발생했습니다.")
+            }
+        )
     }
 
-    fun showSnackbar(
-        message: String,
-    ) = screenScope.launch {
-        // todo: Snackbar 표시 로직 구현
-    }
-
-    fun showSnackbarWithAction(
-        message: String,
-        actionLabel: String,
-        onAction: () -> Unit,
-    ) = screenScope.launch {
-        // todo: 액션 포함 Snackbar 로직 구현
-    }
-
-    fun hideKeyboard() = screenScope.launch {
-        // todo: 키보드 숨김 로직 구현
-    }
-
+    /**
+     * Flow 기반의 API 호출을 처리하며 로딩 및 에러를 관리합니다.
+     */
     protected fun <T> Flow<T>.apiFlow(
+        useLoading: Boolean = true,
         errorFunc: ((Throwable) -> Unit)? = null,
         successFunc: suspend (T) -> Unit,
     ) {
-        this@apiFlow.onStart {
-            showLoading(true)
-        }.onEach { data ->
-            successFunc(data)
-            showLoading(false)
-        }.catch { e ->
-            e.printStackTrace()
-            if (errorFunc == null) {
-                val finalMessage = "오류가 발생했습니다."
-                showSnackbar(message = finalMessage)
-            } else {
-                errorFunc(e)
+        this.onStart { if (useLoading) showLoading(true) }
+            .onEach { data ->
+                successFunc(data)
             }
-            showLoading(false)
-        }.onCompletion {
-            showLoading(false)
-        }.launchIn(ioScope)
+            .catch { e ->
+                if (errorFunc == null) showSnackbar("네트워크 오류가 발생했습니다.")
+                else errorFunc(e)
+            }
+            .onCompletion { if (useLoading) showLoading(false) }
+            .launchIn(viewModelScope)
     }
 }
