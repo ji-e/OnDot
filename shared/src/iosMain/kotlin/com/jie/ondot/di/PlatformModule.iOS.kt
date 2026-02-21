@@ -6,11 +6,13 @@ import com.jie.ondot.repository.PairRepository
 import com.jie.ondot.repository.PairRepositoryImpl
 import com.jie.ondot.repository.StatusRepository
 import com.jie.ondot.repository.StatusRepositoryImpl
+import com.jie.ondot.repository.UserRepository
+import com.jie.ondot.repository.UserRepositoryImpl
 import org.koin.dsl.module
 
 actual val platformModule = module {
     single<AuthRepository> {
-        AuthRepositoryImpl()  // iOS는 Activity 불필요
+        AuthRepositoryImpl(get())
     }
 
     single<StatusRepository> {
@@ -19,5 +21,9 @@ actual val platformModule = module {
 
     single<PairRepository> {
         PairRepositoryImpl(get())
+    }
+
+    single<UserRepository> {
+        UserRepositoryImpl()
     }
 }

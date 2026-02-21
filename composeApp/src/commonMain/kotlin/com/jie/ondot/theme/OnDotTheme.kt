@@ -2,6 +2,7 @@
 
 package com.jie.ondot.theme
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -37,6 +38,7 @@ fun OnDotTheme(
             onPrimaryContainer = ColorGray.Gray_700,
             outlineVariant = ColorGray.Gray_300,
             onSurface = ColorGray.Gray_300,
+            surface = ColorBackground.Background_700,
             background = ColorBackground.Background_700
         )
     } else {
@@ -47,6 +49,7 @@ fun OnDotTheme(
             onPrimaryContainer = ColorGray.Gray_700,
             outlineVariant = ColorGray.Gray_300,
             onSurface = ColorGray.Gray_300,
+            surface = ColorBackground.Background_700,
             background = ColorBackground.Background_700
         )
     }
@@ -68,13 +71,15 @@ fun OnDotTheme(
             LocalDensity provides fixedDensity,
         ) {
             Column(
-                modifier = Modifier.pointerInput(Unit) {
-                    detectTapGestures(
-                        onTap = {
-                            focusManager.clearFocus()
-                        }
-                    )
-                }
+                modifier = Modifier
+                    .background(ColorBackground.Background_700)
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onTap = {
+                                focusManager.clearFocus()
+                            }
+                        )
+                    }
             ) {
                 content()
             }

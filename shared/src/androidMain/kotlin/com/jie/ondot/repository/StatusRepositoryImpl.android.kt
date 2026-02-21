@@ -2,6 +2,7 @@ package com.jie.ondot.repository
 
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.messaging.FirebaseMessaging
 import com.jie.ondot.model.Status
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -85,6 +86,14 @@ class StatusRepositoryImpl(
             } catch (e2: Exception) {
                 Result.failure(e2)
             }
+        }
+    }
+
+    override suspend fun getFcmToken(): String? {
+        return try {
+            FirebaseMessaging.getInstance().token.await()
+        } catch (e: Exception) {
+            null
         }
     }
 }

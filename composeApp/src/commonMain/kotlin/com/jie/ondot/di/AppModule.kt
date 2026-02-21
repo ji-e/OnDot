@@ -1,6 +1,7 @@
 package com.jie.ondot.di
 
 import com.jie.ondot.feature.auth.AuthViewModel
+import com.jie.ondot.feature.join.JoinViewModel
 import com.jie.ondot.pair.PairViewModel
 import com.jie.ondot.status.StatusViewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -10,4 +11,5 @@ val appModule = module {
     viewModelOf(::AuthViewModel)
     viewModelOf(::StatusViewModel)
     viewModelOf(::PairViewModel)
+    viewModelOf(::JoinViewModel)
 }

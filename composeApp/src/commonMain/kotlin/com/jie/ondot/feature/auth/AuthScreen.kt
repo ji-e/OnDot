@@ -54,6 +54,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jie.ondot.base.collectSideEffect
+import com.jie.ondot.feature.join.JoinScreen
 import com.jie.ondot.component.ODButton
 import com.jie.ondot.component.ODText
 import com.jie.ondot.component.textField.ODTextField
@@ -69,7 +71,17 @@ fun AuthScreen(
     viewModel: AuthViewModel = koinInject(),
 ) {
     val uiState by viewModel.container.uiState.collectAsState()
-    val showBackButton = uiState !is AuthUiState.Initial && uiState !is AuthUiState.Login
+
+    // SideEffect를 수집하여 NavigateToJoin 이벤트를 처리합니다.
+    viewModel.collectSideEffect { sideEffect ->
+        when (sideEffect) {
+            is AuthSideEffect.NavigateToJoin -> {
+                // 인증 성공 시 추가로 필요한 일회성 작업이 있다면 여기에 작성합니다.
+            }
+        }
+    }
+
+    val showBackButton = uiState !is AuthUiState.Initial && uiState !is AuthUiState.Login && uiState !is AuthUiState.Authenticated
 
     // 1. 바운스 애니메이션 상태
     val bounceOffset = remember { Animatable(0f) }
@@ -88,7 +100,7 @@ fun AuthScreen(
     val dotCount = when (uiState) {
         is AuthUiState.Initial, is AuthUiState.Login -> 1
         is AuthUiState.PhoneInput -> 2
-        is AuthUiState.CodeInput, is AuthUiState.Loading -> 3
+        is AuthUiState.CodeInput, is AuthUiState.Loading, is AuthUiState.Authenticated -> 3
         else -> 1
     }
 
@@ -226,6 +238,15 @@ private fun AuthContentSwitcher(
                 CodeInputSection { code ->
                     viewModel.verifyCode(state.verificationId, code)
                 }
+            }
+
+            is AuthUiState.Authenticated -> {
+                JoinScreen(
+                    uid = state.uid,
+                    onJoinSuccess = {
+                        // 가입 성공 시의 로직
+                    }
+                )
             }
 
             is AuthUiState.Loading -> {

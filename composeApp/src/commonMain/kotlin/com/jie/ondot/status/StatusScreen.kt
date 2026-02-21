@@ -79,6 +79,7 @@ fun StatusScreen(
                 Box(
                     modifier = Modifier
                         .size(32.dp)
+                        .clickable{statusViewModel.logout()}
                         .background(Color(0xFFF0EBE1), CircleShape)
                 )
             }
