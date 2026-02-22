@@ -7,7 +7,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.jie.ondot.feature.auth.AuthScreen
-import com.jie.ondot.feature.join.JoinScreen
 import com.jie.ondot.pair.PairScreen
 import com.jie.ondot.status.StatusScreen
 import com.jie.ondot.theme.OnDotTheme
@@ -23,20 +22,6 @@ fun App() {
         ) {
             composable("auth") {
                 AuthScreen(navController = navController)
-            }
-            composable(
-                route = "join/{uid}",
-                arguments = listOf(navArgument("uid") { type = NavType.StringType }),
-            ) { backStackEntry ->
-                val uid: String = backStackEntry.savedStateHandle["uid"] ?: ""
-                JoinScreen(
-                    uid = uid,
-                    onJoinSuccess = {
-                        navController.navigate("pair") {
-                            popUpTo("auth") { inclusive = true }
-                        }
-                    }
-                )
             }
             composable("pair") {
                 PairScreen()
