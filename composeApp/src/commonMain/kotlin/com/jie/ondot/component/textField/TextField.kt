@@ -134,7 +134,7 @@ fun ODTextField(
 
     val defaultColor = ColorGray.Gray_700
     val errorColor = ColorPrimary.Primary_500
-    val disabledColor = ColorGray.Gray_200
+    val disabledColor = ColorGray.Gray_400
     val placeholderColor = ColorGray.Gray_500
     val colors = TextFieldDefaults.colors().copy(
         focusedTextColor = defaultColor,
@@ -215,7 +215,7 @@ fun ODTextField(
                                 ODText(
                                     text = it,
                                     style = Typography().bodyLarge,
-                                    color = placeholderColor,
+                                    color = if (enabled) placeholderColor else disabledColor,
                                     maxLines = 1,
                                 )
                             }
@@ -261,7 +261,8 @@ fun ODTextField(
         ) {
             ODText(
                 text = supportingText.default(),
-                style = Typography().bodyMedium.copy(color = placeholderColor),
+                style = Typography().bodyMedium,
+                color = if (isError) errorColor else placeholderColor,
                 modifier = Modifier
                     .weight(1f)
                     .padding(end = 4.dp)
