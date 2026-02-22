@@ -20,7 +20,15 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "981186370851-j45q694q55mf55sf2h8456t9p9a2v21d.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.jie.ondot.OnDot"
+              }
+            }
+          ]
         }
       }
     }
