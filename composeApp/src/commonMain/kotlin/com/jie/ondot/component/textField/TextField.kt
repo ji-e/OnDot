@@ -69,6 +69,11 @@ fun ODTextField(
         )
     }
 
+    // 외부에서 value가 변경되었을 때 내부 상태 동기화 (예: uppercase() 적용 등)
+    if (textFieldValueState.text != value) {
+        textFieldValueState = textFieldValueState.copy(text = value)
+    }
+
     ODTextField(
         modifier = modifier,
         textFieldModifier = textFieldModifier,
