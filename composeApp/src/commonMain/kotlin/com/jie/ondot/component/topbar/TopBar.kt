@@ -17,6 +17,8 @@ import com.jie.ondot.component.ODText
 import com.jie.ondot.theme.ColorBackground
 import com.jie.ondot.theme.ColorGray
 
+val topBarHeight = 60.dp
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ODTopBar(
