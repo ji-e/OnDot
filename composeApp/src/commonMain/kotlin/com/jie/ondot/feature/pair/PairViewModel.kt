@@ -1,4 +1,4 @@
-package com.jie.ondot.pair
+package com.jie.ondot.feature.pair
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
