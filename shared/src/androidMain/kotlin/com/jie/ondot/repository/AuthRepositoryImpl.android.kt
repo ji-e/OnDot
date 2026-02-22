@@ -1,108 +1,119 @@
 package com.jie.ondot.repository
 
+import com.google.firebase.FirebaseException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.PhoneAuthCredential
 import com.google.firebase.auth.PhoneAuthOptions
 import com.google.firebase.auth.PhoneAuthProvider
 import com.jie.ondot.model.AuthState
-import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.tasks.await
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 class AuthRepositoryImpl(
     private val activity: android.app.Activity,
     private val userRepository: UserRepository,
-) : AuthRepository {
+) : BaseRepository(), AuthRepository {
 
     private val auth = FirebaseAuth.getInstance()
-    private val repositoryScope = CoroutineScope(Dispatchers.Main)
+    private val repositoryScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
-    private val _authState = MutableStateFlow<AuthState>(AuthState.Loading)
-    override val authState: StateFlow<AuthState> = _authState.asStateFlow()
-
-    init {
-        checkInitialAuthState()
-    }
-
-    private fun checkInitialAuthState() {
-        val currentUser = auth.currentUser
-        if (currentUser != null) {
+    override val authState: StateFlow<AuthState> = callbackFlow {
+        val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
+            val user = firebaseAuth.currentUser
+            // launch를 통해 비동기로 처리하여 Listener가 차단되지 않도록 함
             repositoryScope.launch {
-                val hasName = userRepository.hasName(currentUser.uid)
-                _authState.value = AuthState.Authenticated(
-                    uid = currentUser.uid,
-                    hasName = hasName
-                )
+                if (user == null) {
+                    trySend(AuthState.Unauthenticated)
+                } else {
+                    val hasName = userRepository.hasName(user.uid)
+                    trySend(AuthState.Authenticated(uid = user.uid, hasName = hasName))
+                }
             }
-        } else {
-            _authState.value = AuthState.Unauthenticated
         }
-    }
+        auth.addAuthStateListener(listener)
+        awaitClose { auth.removeAuthStateListener(listener) }
+    }.stateIn(
+        scope = repositoryScope,
+        started = SharingStarted.WhileSubscribed(500),
+        initialValue = AuthState.Init
+    )
 
     override suspend fun sendVerificationCode(
         phoneNumber: String,
-    ): Result<String> = suspendCancellableCoroutine { cont ->
+    ): Result<String> = safeCallbackCall(
+        callName = "sendVerificationCode",
+        "phoneNumber" to phoneNumber
+    ) { cont ->
+        val alreadyResumed = AtomicBoolean(false)
+        val callbacks = object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
+            override fun onVerificationCompleted(credential: PhoneAuthCredential) {
+                if (alreadyResumed.compareAndSet(false, true)) {
+                    repositoryScope.launch {
+                        try {
+                            auth.signInWithCredential(credential).await()
+                            if (cont.isActive) cont.resume("AUTO_VERIFIED")
+                        } catch (e: Exception) {
+                            if (cont.isActive) cont.resumeWithException(e)
+                        }
+                    }
+                }
+            }
+
+            override fun onVerificationFailed(e: FirebaseException) {
+                if (alreadyResumed.compareAndSet(false, true)) {
+                    if (cont.isActive) cont.resumeWithException(e)
+                }
+            }
+
+            override fun onCodeSent(
+                verificationId: String,
+                token: PhoneAuthProvider.ForceResendingToken,
+            ) {
+                if (alreadyResumed.compareAndSet(false, true)) {
+                    if (cont.isActive) cont.resume(verificationId)
+                }
+            }
+        }
+
         val options = PhoneAuthOptions.newBuilder(auth)
             .setPhoneNumber(phoneNumber)
-            .setTimeout(60L, java.util.concurrent.TimeUnit.SECONDS)
+            .setTimeout(60L, TimeUnit.SECONDS)
             .setActivity(activity)
-            .setCallbacks(object : PhoneAuthProvider.OnVerificationStateChangedCallbacks() {
-                override fun onVerificationCompleted(credential: PhoneAuthCredential) {
-                    signInWithCredential(credential)
-                }
-
-                override fun onVerificationFailed(e: com.google.firebase.FirebaseException) {
-                    cont.resume(Result.failure(e))
-                }
-
-                override fun onCodeSent(verificationId: String, token: PhoneAuthProvider.ForceResendingToken) {
-                    cont.resume(Result.success(verificationId))
-                }
-            }).build()
+            .setCallbacks(callbacks)
+            .build()
         PhoneAuthProvider.verifyPhoneNumber(options)
     }
 
     override suspend fun verifyCode(
         verificationId: String,
         code: String,
-    ): Result<Unit> = suspendCancellableCoroutine { cont ->
-        val credential = PhoneAuthProvider.getCredential(verificationId, code)
-        signInWithCredential(credential, cont)
-    }
-
-    private fun signInWithCredential(
-        credential: PhoneAuthCredential,
-        cont: CancellableContinuation<Result<Unit>>? = null,
+    ): Result<Unit> = safeSuspendCall(
+        callName = "verifyCode",
+        "verificationId" to verificationId,
+        "code" to code
     ) {
-        auth.signInWithCredential(credential)
-            .addOnSuccessListener { result ->
-                val uid = auth.currentUser?.uid ?: ""
-                
-                repositoryScope.launch {
-                    val hasName = userRepository.hasName(uid)
-                    _authState.value = AuthState.Authenticated(
-                        uid = uid,
-                        hasName = hasName
-                    )
-                    cont?.resume(Result.success(Unit))
-                }
-            }
-            .addOnFailureListener { e ->
-                _authState.value = AuthState.Error(e.message ?: "인증 실패")
-                cont?.resume(Result.failure(e))
-            }
+        val credential = PhoneAuthProvider.getCredential(verificationId, code)
+        auth.signInWithCredential(credential).await()
+        Unit
     }
 
     override suspend fun signOut() {
-        auth.signOut()
-        _authState.value = AuthState.Unauthenticated
+        safeSuspendCall("signOut") {
+            auth.signOut()
+        }
     }
 
-    override fun getCurrentUid() = auth.currentUser?.uid
+    override fun getCurrentUid(): String? = auth.currentUser?.uid
 }

@@ -3,16 +3,38 @@ package com.jie.ondot.feature.auth
 import com.jie.ondot.base.BaseUiState
 import com.jie.ondot.base.UiSideEffect
 
-sealed class AuthUiState : BaseUiState {
-    data object Initial : AuthUiState()
-    data object Login : AuthUiState()
-    data object PhoneInput : AuthUiState()
-    data class CodeInput(val verificationId: String) : AuthUiState()
-    data class Authenticated(val uid: String) : AuthUiState()
-    data object Loading : AuthUiState()
-    data class Error(val message: String) : AuthUiState()
+data class AuthUiState(
+    val step: AuthStep = AuthStep.Initial,
+    val phone: String = "",
+    val verificationId: String = "",
+    val uid: String = "",
+    val codeInputError: String? = null,
+) : BaseUiState {
+
+    val dotCount = when (step) {
+        AuthStep.PhoneInput -> 2
+        AuthStep.CodeInput, AuthStep.Authenticated -> 3
+        else -> 1
+    }
+
+    val showBackButton: Boolean
+        get() = step in listOf(AuthStep.PhoneInput, AuthStep.CodeInput)
+}
+
+sealed interface AuthStep {
+    data object Initial : AuthStep
+    data object SignIn : AuthStep
+    data object PhoneInput : AuthStep
+    data object CodeInput : AuthStep
+    data object NameInput : AuthStep
+    data object Authenticated : AuthStep
 }
 
 sealed interface AuthSideEffect : UiSideEffect {
-    data object NavigateToJoin : AuthSideEffect
+    data object ExitApp : AuthSideEffect
+    data object NavigateToPair : AuthSideEffect
+    data class NavigateToStatus(
+        val partnerUid: String,
+        val partnerName: String,
+    ) : AuthSideEffect
 }
