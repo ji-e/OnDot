@@ -30,12 +30,14 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
  *
  * @param viewModel 해당 화면의 ViewModel
  * @param onBack 뒤로가기 처리가 필요한 경우 호출되는 콜백
+ * @param onSideEffect 추가적인 SideEffect 처리가 필요한 경우 호출되는 콜백
  * @param content 화면에 표시할 실제 UI 컨텐츠
  */
 @Composable
 fun <S : UiState> BaseScreen(
     viewModel: BaseViewModel<S>,
     onBack: (() -> Unit)? = null,
+    onSideEffect: (suspend (UiSideEffect) -> Unit)? = null,
     content: @Composable (state: S) -> Unit,
 ) {
     val uiState by viewModel.collectAsState()
@@ -43,8 +45,9 @@ fun <S : UiState> BaseScreen(
     val focusManager = LocalFocusManager.current
     var isShowLoading by remember { mutableStateOf(false) }
 
-    // SideEffect 처리
+    // SideEffect 처리 통합
     viewModel.collectSideEffect { sideEffect ->
+        // 공통 SideEffect 처리
         when (sideEffect) {
             is BaseUiSideEffect.ShowLoading -> {
                 isShowLoading = sideEffect.isShowLoading
@@ -71,6 +74,9 @@ fun <S : UiState> BaseScreen(
 
             else -> Unit
         }
+        
+        // 추가 SideEffect 처리 (AuthSideEffect 등)
+        onSideEffect?.invoke(sideEffect)
     }
 
     Box(

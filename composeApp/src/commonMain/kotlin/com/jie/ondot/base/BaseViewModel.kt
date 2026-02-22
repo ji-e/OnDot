@@ -102,9 +102,7 @@ abstract class BaseViewModel<S : UiState> : ViewModel(), ContainerHost<S> {
         successFunc: suspend (T) -> Unit,
     ) {
         this.onStart { if (useLoading) showLoading(true) }
-            .onEach { data ->
-                successFunc(data)
-            }
+            .onEach { data -> successFunc(data) }
             .catch { e ->
                 if (errorFunc == null) showSnackbar("네트워크 오류가 발생했습니다.")
                 else errorFunc(e)
