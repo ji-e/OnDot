@@ -36,14 +36,14 @@ fun AuthDots(dotCount: Int, bounceOffset: Float) {
             // 점 개수가 바뀔 때 간격을 좁혔다가 다시 넓히는 애니메이션
             dotSpacing.animateTo(
                 targetValue = -12f,
-                animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing)
             )
 
             displayedDotCount = dotCount
 
             dotSpacing.animateTo(
                 targetValue = 8f,
-                animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing)
             )
         }
     }
