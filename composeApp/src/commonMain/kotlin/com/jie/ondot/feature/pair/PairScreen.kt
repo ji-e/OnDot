@@ -1,4 +1,4 @@
-package com.jie.ondot.pair
+package com.jie.ondot.feature.pair
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background

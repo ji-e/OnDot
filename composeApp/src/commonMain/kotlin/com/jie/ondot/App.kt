@@ -7,7 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.jie.ondot.feature.auth.AuthScreen
-import com.jie.ondot.pair.PairScreen
+import com.jie.ondot.feature.pair.PairScreen
 import com.jie.ondot.status.StatusScreen
 import com.jie.ondot.theme.OnDotTheme
 
