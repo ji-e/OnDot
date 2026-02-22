@@ -13,5 +13,6 @@ interface AuthRepository {
     suspend fun verifyCode(verificationId: String, code: String): Result<Unit>
 
     suspend fun signOut()
+
     fun getCurrentUid(): String?
 }

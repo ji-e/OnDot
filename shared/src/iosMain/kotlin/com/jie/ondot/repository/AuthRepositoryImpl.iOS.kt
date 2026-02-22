@@ -2,67 +2,72 @@ package com.jie.ondot.repository
 
 import cocoapods.FirebaseAuth.FIRAuth
 import cocoapods.FirebaseAuth.FIRPhoneAuthProvider
+import cocoapods.FirebaseAuth.FIRUser
 import com.jie.ondot.model.AuthState
+import com.jie.ondot.utils.default
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSUserDefaults
 import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 @OptIn(ExperimentalForeignApi::class)
 class AuthRepositoryImpl(
-    private val userRepository: UserRepository
-) : AuthRepository {
+    private val userRepository: UserRepository,
+) : BaseRepository(), AuthRepository {
+
     private val auth by lazy { FIRAuth.auth() }
     private val provider by lazy { FIRPhoneAuthProvider.provider() }
-    private val repositoryScope = CoroutineScope(Dispatchers.Main)
+    private val repositoryScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
-    private val _authState = MutableStateFlow<AuthState>(AuthState.Loading)
-    override val authState: StateFlow<AuthState> = _authState.asStateFlow()
-
-    init {
-        checkInitialAuthState()
-    }
-
-    private fun checkInitialAuthState() {
-        val currentUser = auth.currentUser()
-        if (currentUser != null) {
-            val uid = currentUser.uid()
+    override val authState: StateFlow<AuthState> = callbackFlow {
+        val handle = auth.addAuthStateDidChangeListener { _, user: FIRUser? ->
             repositoryScope.launch {
-                val hasName = userRepository.hasName(uid)
-                _authState.value = AuthState.Authenticated(
-                    uid = uid,
-                    hasName = hasName
-                )
+                if (user == null) {
+                    trySend(AuthState.Unauthenticated)
+                } else {
+                    val uid = user.uid().default()
+                    val hasName = userRepository.hasName(uid)
+                    trySend(AuthState.Authenticated(uid = uid, hasName = hasName))
+                }
             }
-        } else {
-            _authState.value = AuthState.Unauthenticated
         }
-    }
+        awaitClose { auth.removeAuthStateDidChangeListener(handle) }
+    }.stateIn(
+        scope = repositoryScope,
+        started = SharingStarted.WhileSubscribed(500),
+        initialValue = AuthState.Init
+    )
 
     override suspend fun sendVerificationCode(
         phoneNumber: String,
-    ): Result<String> = suspendCancellableCoroutine { cont ->
-
+    ): Result<String> = safeCallbackCall(
+        callName = "sendVerificationCode",
+        "phoneNumber" to phoneNumber
+    ) { cont ->
         provider.verifyPhoneNumber(
             phoneNumber = phoneNumber,
             UIDelegate = null
         ) { verificationId, error ->
             if (error != null) {
-                cont.resume(Result.failure(Exception(error.localizedDescription)))
+                if (cont.isActive) cont.resumeWithException(Exception(error.localizedDescription))
             } else if (verificationId != null) {
                 NSUserDefaults.standardUserDefaults.setObject(
                     verificationId,
                     forKey = "authVerificationID"
                 )
-                cont.resume(Result.success(verificationId))
+                if (cont.isActive) cont.resume(verificationId)
             } else {
-                cont.resume(Result.failure(Exception("verificationId 없음")))
+                if (cont.isActive) cont.resumeWithException(Exception("verificationId is null"))
             }
         }
     }
@@ -70,37 +75,28 @@ class AuthRepositoryImpl(
     override suspend fun verifyCode(
         verificationId: String,
         code: String,
-    ): Result<Unit> = suspendCancellableCoroutine { cont ->
+    ): Result<Unit> = safeCallbackCall(
+        callName = "verifyCode",
+        "verificationId" to verificationId,
+        "code" to code
+    ) { cont ->
+        val credential = provider.credentialWithVerificationID(
+            verificationId,
+            verificationCode = code
+        )
 
-        val credential = provider
-            .credentialWithVerificationID(verificationId, verificationCode = code)
-
-        auth.signInWithCredential(credential) { result, error ->
+        auth.signInWithCredential(credential) { _, error ->
             if (error != null) {
-                val errorMsg = error.localizedDescription
-                _authState.value = AuthState.Error(errorMsg)
-                cont.resume(Result.failure(Exception(errorMsg)))
+                if (cont.isActive) cont.resumeWithException(Exception(error.localizedDescription))
             } else {
-                val uid = result?.user()?.uid() ?: ""
-                
-                repositoryScope.launch {
-                    val hasName = userRepository.hasName(uid)
-                    _authState.value = AuthState.Authenticated(
-                        uid = uid,
-                        hasName = hasName
-                    )
-                    cont.resume(Result.success(Unit))
-                }
+                if (cont.isActive) cont.resume(Unit)
             }
         }
     }
 
     override suspend fun signOut() {
-        try {
+        safeSuspendCall("signOut") {
             auth.signOut(null)
-            _authState.value = AuthState.Unauthenticated
-        } catch (e: Exception) {
-            _authState.value = AuthState.Error(e.message ?: "로그아웃 실패")
         }
     }
 
