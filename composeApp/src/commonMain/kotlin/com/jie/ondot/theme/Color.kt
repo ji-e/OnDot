@@ -32,5 +32,6 @@ object ColorBackground {
     val Background_700 = Color(0xFFFAF8F4)
     val Background_600 = Color(0xFFF0EBE1)
     val Background_500 = Color(0xFFD6CFC3)
+    val Background_400 = Color(0xFFFDFBF8)
 }
 
