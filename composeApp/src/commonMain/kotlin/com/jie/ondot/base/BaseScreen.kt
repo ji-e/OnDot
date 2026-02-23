@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -82,6 +83,7 @@ fun <S : UiState> BaseScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .navigationBarsPadding() // 하단 내비게이션 바만 겹치지 않도록 수정
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
