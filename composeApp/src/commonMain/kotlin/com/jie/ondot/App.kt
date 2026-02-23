@@ -7,8 +7,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.jie.ondot.feature.auth.AuthScreen
+import com.jie.ondot.feature.main.MainScreen
 import com.jie.ondot.feature.pair.PairScreen
-import com.jie.ondot.status.StatusScreen
 import com.jie.ondot.theme.OnDotTheme
 
 @Composable
@@ -27,7 +27,7 @@ fun App() {
                 PairScreen(navController = navController)
             }
             composable(
-                route = "status/{partnerUid}/{partnerName}",
+                route = "main/{partnerUid}/{partnerName}",
                 arguments = listOf(
                     navArgument("partnerUid") { type = NavType.StringType },
                     navArgument("partnerName") { type = NavType.StringType }
@@ -35,7 +35,8 @@ fun App() {
             ) { backStackEntry ->
                 val partnerUid: String = backStackEntry.savedStateHandle["partnerUid"] ?: ""
                 val partnerName: String = backStackEntry.savedStateHandle["partnerName"] ?: ""
-                StatusScreen(
+                MainScreen(
+                    navController = navController,
                     partnerUid = partnerUid,
                     partnerName = partnerName
                 )
