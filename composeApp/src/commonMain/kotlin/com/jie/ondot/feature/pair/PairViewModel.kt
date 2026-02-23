@@ -1,51 +1,86 @@
 package com.jie.ondot.feature.pair
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jie.ondot.base.BaseViewModel
+import com.jie.ondot.repository.AuthRepository
 import com.jie.ondot.repository.PairRepository
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import com.jie.ondot.utils.default
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
 
 class PairViewModel(
     private val pairRepository: PairRepository,
-) : ViewModel() {
+    private val authRepository: AuthRepository,
+) : BaseViewModel<PairUiState>() {
 
-    val myPair = pairRepository.observeMyPair()
+    override val initialState: PairUiState = PairUiState()
 
-    private val _uiState = MutableStateFlow<UiState>(UiState.Idle)
-    val uiState = _uiState.asStateFlow()
+    private val myPair = pairRepository.observeMyPair()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    private val _inviteCode = MutableStateFlow<String?>(null)
-    val inviteCode = _inviteCode.asStateFlow()
+    init {
+        observePairStatus()
+    }
 
-    sealed class UiState {
-        data object Idle : UiState()
-        data object Loading : UiState()
-        data object Success : UiState()
-        data class Error(val message: String) : UiState()
+    private fun observePairStatus() {
+        myPair.onEach { pair ->
+            if (pair != null) {
+                navigateToNextScreen(pair.members)
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    private suspend fun navigateToNextScreen(members: List<String>) {
+        val uid = authRepository.getCurrentUid().default()
+        val partnerUid = members.firstOrNull { it != uid } ?: return
+
+        pairRepository.getPartnerName(partnerUid).handleResult { partnerName ->
+            postSideEffect {
+                PairSideEffect.NavigateToStatus(
+                    partnerUid = partnerUid,
+                    partnerName = partnerName
+                )
+            }
+        }
     }
 
     fun createInvite() {
-        viewModelScope.launch {
-            _uiState.value = UiState.Loading
-            pairRepository.createInviteCode()
-                .onSuccess { code ->
-                    _inviteCode.value = code
-                    _uiState.value = UiState.Idle
+        launchWithLoading {
+            pairRepository.createInviteCode().handleResult { code ->
+                reduceState { state ->
+                    state.copy(inviteCode = code)
                 }
-                .onFailure {
-                    _uiState.value = UiState.Error(it.message ?: "생성 실패")
-                }
+            }
         }
     }
 
     fun acceptInvite(code: String) {
-        viewModelScope.launch {
-            _uiState.value = UiState.Loading
-            pairRepository.acceptInvite(code)
-                .onSuccess { _uiState.value = UiState.Success }
-                .onFailure { _uiState.value = UiState.Error(it.message ?: "연결 실패") }
+        if (code.isBlank()) return
+        launchWithLoading {
+            pairRepository.acceptInvite(code).handleResult(
+                onError = {
+                    reduceState { state ->
+                        state.copy(codeInputError = it.message)
+                    }
+                }
+            ) {
+                // 연결 성공 시 observePairStatus에서 감지하여 이동
+            }
+        }
+    }
+
+    fun togglePairSection() {
+        reduceState { state ->
+            val nextSection =
+                if (state.pairSection == PairSection.CreateInviteCode) PairSection.ReceivedInviteCode
+                else PairSection.CreateInviteCode
+
+            state.copy(
+                pairSection = nextSection,
+                codeInputError = null
+            )
         }
     }
 }

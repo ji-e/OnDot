@@ -24,7 +24,7 @@ fun App() {
                 AuthScreen(navController = navController)
             }
             composable("pair") {
-                PairScreen()
+                PairScreen(navController = navController)
             }
             composable(
                 route = "status/{partnerUid}/{partnerName}",
