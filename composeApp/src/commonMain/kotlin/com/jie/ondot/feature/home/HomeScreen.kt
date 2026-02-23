@@ -1,4 +1,4 @@
-package com.jie.ondot.status
+package com.jie.ondot.feature.home
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,24 +39,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jie.ondot.model.StatusEmoji
-import org.koin.compose.koinInject
-
+import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Clock
 
 @Composable
-fun StatusScreen(
-    statusViewModel: StatusViewModel = koinInject(),
+fun HomeScreen(
     partnerUid: String,
     partnerName: String,
+    viewModel: HomeViewModel = koinViewModel(),
 ) {
-    val sendState by statusViewModel.sendState.collectAsState()
-    val partnerStatus by statusViewModel
+    val sendState by viewModel.sendState.collectAsState()
+    val partnerStatus by viewModel
         .observePartner(partnerUid)
         .collectAsState(initial = null)
 
     var showEmojiPicker by remember { mutableStateOf(false) }
 
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
+            .navigationBarsPadding() // 하단 내비게이션 바만 겹치지 않도록 수정
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -79,7 +82,7 @@ fun StatusScreen(
                 Box(
                     modifier = Modifier
                         .size(32.dp)
-                        .clickable{statusViewModel.logout()}
+                        .clickable { viewModel.logout() }
                         .background(Color(0xFFF0EBE1), CircleShape)
                 )
             }
@@ -124,7 +127,7 @@ fun StatusScreen(
 
             // ── 메인 버튼
             val buttonScale by animateFloatAsState(
-                targetValue = if (sendState is StatusViewModel.SendState.Loading) 0.92f else 1f,
+                targetValue = if (sendState is HomeViewModel.SendState.Loading) 0.92f else 1f,
                 animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
             )
 
@@ -134,7 +137,7 @@ fun StatusScreen(
                     .scale(buttonScale)
                     .background(
                         color = when (sendState) {
-                            is StatusViewModel.SendState.Success -> Color(0xFF3D6B57)
+                            is HomeViewModel.SendState.Success -> Color(0xFF3D6B57)
                             else -> Color(0xFFC97D5B)
                         },
                         shape = CircleShape
@@ -143,19 +146,19 @@ fun StatusScreen(
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() }
                     ) {
-                        statusViewModel.sendStatus()
+                        viewModel.sendStatus()
                         showEmojiPicker = true
                     },
                 contentAlignment = Alignment.Center
             ) {
                 when (sendState) {
-                    is StatusViewModel.SendState.Success -> Text(
+                    is HomeViewModel.SendState.Success -> Text(
                         "✓",
                         fontSize = 36.sp,
                         color = Color.White
                     )
 
-                    is StatusViewModel.SendState.Loading -> CircularProgressIndicator(
+                    is HomeViewModel.SendState.Loading -> CircularProgressIndicator(
                         color = Color.White,
                         modifier = Modifier.size(32.dp),
                         strokeWidth = 2.dp
@@ -173,7 +176,7 @@ fun StatusScreen(
 
             Text(
                 text = when (sendState) {
-                    is StatusViewModel.SendState.Success -> "전달됐어요 ✓"
+                    is HomeViewModel.SendState.Success -> "전달됐어요 ✓"
                     else -> "오늘 기분을 전해보세요"
                 },
                 fontSize = 14.sp,
@@ -190,7 +193,7 @@ fun StatusScreen(
             ) {
                 EmojiPickerRow(
                     onSelect = { emoji ->
-                        statusViewModel.sendStatus(emoji)
+                        viewModel.sendStatus(emoji)
                         showEmojiPicker = false
                     },
                     onDismiss = { showEmojiPicker = false }
@@ -289,7 +292,7 @@ fun String.toDisplayEmoji() = when (this) {
 }
 
 fun Long.toRelativeTime(): String {
-    val diff = kotlin.time.Clock.System.now()
+    val diff = Clock.System.now()
         .toEpochMilliseconds() - this
     val minutes = diff / 60000
     return when {

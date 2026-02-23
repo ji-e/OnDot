@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import com.jie.ondot.component.bottomNav.BottomNavigation
 import com.jie.ondot.component.bottomNav.BottomNavItem
-import com.jie.ondot.status.StatusScreen
+import com.jie.ondot.feature.home.HomeScreen
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -53,7 +53,7 @@ fun MainScreen(
         ) {
             when (uiState.selectedItem) {
                 BottomNavItem.Home -> {
-                    StatusScreen(
+                    HomeScreen(
                         partnerUid = partnerUid,
                         partnerName = partnerName
                     )
