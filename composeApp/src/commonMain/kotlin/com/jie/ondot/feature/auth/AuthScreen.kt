@@ -73,8 +73,8 @@ fun AuthScreen(
                     }
                 }
 
-                is AuthSideEffect.NavigateToStatus -> {
-                    navController.navigate("status/${sideEffect.partnerUid}/${sideEffect.partnerName}") {
+                is AuthSideEffect.NavigateToMain -> {
+                    navController.navigate("main/${sideEffect.partnerUid}/${sideEffect.partnerName}") {
                         popUpTo("auth") { inclusive = true }
                     }
                 }

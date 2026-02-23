@@ -11,9 +11,7 @@ import com.jie.ondot.usecase.CheckAuthStateUseCase
 import com.jie.ondot.utils.default
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class AuthViewModel(
@@ -25,9 +23,6 @@ class AuthViewModel(
 ) : BaseViewModel<AuthUiState>() {
 
     override val initialState: AuthUiState = AuthUiState()
-
-    private val myPair = pairRepository.observeMyPair()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(500), null)
 
     init {
         checkInitialStatus()
@@ -69,7 +64,8 @@ class AuthViewModel(
     }
 
     private suspend fun navigateToNextScreen(uid: String) {
-        val currentPair = myPair.first()
+        // StateFlow의 초기 null 대신 실제 DB의 첫 번째 결과가 올 때까지 대기
+        val currentPair = pairRepository.observeMyPair().first()
         val partnerUid = currentPair?.members?.firstOrNull { it != uid }
 
         if (currentPair == null || partnerUid == null) {
@@ -81,7 +77,7 @@ class AuthViewModel(
             onError = { postSideEffect { AuthSideEffect.NavigateToPair } }
         ) { partnerName ->
             postSideEffect {
-                AuthSideEffect.NavigateToStatus(
+                AuthSideEffect.NavigateToMain(
                     partnerUid = partnerUid,
                     partnerName = partnerName
                 )
