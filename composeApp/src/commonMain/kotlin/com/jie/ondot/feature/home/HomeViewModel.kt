@@ -1,7 +1,9 @@
 package com.jie.ondot.feature.home
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jie.ondot.base.BaseViewModel
+import com.jie.ondot.model.Emoji
+import com.jie.ondot.model.StatusEmoji
 import com.jie.ondot.repository.AuthRepository
 import com.jie.ondot.repository.StatusRepository
 import kotlinx.coroutines.delay
@@ -13,8 +15,15 @@ import kotlinx.coroutines.launch
 class HomeViewModel(
     private val statusRepository: StatusRepository,
     private val authRepository: AuthRepository,
-) : ViewModel() {
+) : BaseViewModel<HomeUiState>() {
 
+    override val initialState: HomeUiState = HomeUiState()
+
+    fun updateStatusEmoji(emoji: Emoji) {
+        reduceState { state ->
+            state.copy(statusEmoji = emoji)
+        }
+    }
 
     private val _sendState = MutableStateFlow<HomeViewModel.SendState>(SendState.Idle)
     val sendState = _sendState.asStateFlow()

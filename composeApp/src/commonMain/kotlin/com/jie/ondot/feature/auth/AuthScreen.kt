@@ -74,7 +74,7 @@ fun AuthScreen(
                 }
 
                 is AuthSideEffect.NavigateToMain -> {
-                    navController.navigate("main/${sideEffect.partnerUid}/${sideEffect.partnerName}") {
+                    navController.navigate("main") {
                         popUpTo("auth") { inclusive = true }
                     }
                 }
