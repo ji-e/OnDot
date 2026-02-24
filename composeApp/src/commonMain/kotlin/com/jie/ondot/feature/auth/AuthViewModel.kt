@@ -4,7 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.jie.ondot.base.BaseViewModel
 import com.jie.ondot.model.AuthState
 import com.jie.ondot.repository.AuthRepository
-import com.jie.ondot.repository.PairRepository
+import com.jie.ondot.repository.FamilyRepository
 import com.jie.ondot.repository.StatusRepository
 import com.jie.ondot.repository.UserRepository
 import com.jie.ondot.usecase.CheckAuthStateUseCase
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 class AuthViewModel(
     private val authRepository: AuthRepository,
     private val statusRepository: StatusRepository,
-    private val pairRepository: PairRepository,
+    private val familyRepository: FamilyRepository,
     private val userRepository: UserRepository,
     private val checkAuthStateUseCase: CheckAuthStateUseCase,
 ) : BaseViewModel<AuthUiState>() {
@@ -65,15 +65,17 @@ class AuthViewModel(
 
     private suspend fun navigateToNextScreen(uid: String) {
         // StateFlow의 초기 null 대신 실제 DB의 첫 번째 결과가 올 때까지 대기
-        val currentPair = pairRepository.observeMyPair().first()
+        val currentPair = familyRepository.observeMyFamily().first()
         val partnerUid = currentPair?.members?.firstOrNull { it != uid }
+
+        Napier.i(currentPair.toString())
 
         if (currentPair == null || partnerUid == null) {
             postSideEffect { AuthSideEffect.NavigateToPair }
             return
         }
 
-        postSideEffect { AuthSideEffect.NavigateToMain }
+        postSideEffect { AuthSideEffect.NavigateToMain(uid) }
     }
 
     fun changeToPhoneInputSection() {

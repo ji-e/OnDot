@@ -18,6 +18,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun MainScreen(
     navController: NavController,
+    myUid: String,
     viewModel: MainViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.container.uiState.collectAsState()
@@ -48,6 +49,7 @@ fun MainScreen(
                 BottomNavItem.Home -> {
                     HomeScreen(
                         navController = navController,
+                        myUid = myUid
                     )
                 }
 

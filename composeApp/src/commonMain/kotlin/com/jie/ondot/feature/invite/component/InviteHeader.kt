@@ -1,4 +1,4 @@
-package com.jie.ondot.feature.pair.component
+package com.jie.ondot.feature.invite.component
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +15,7 @@ import com.jie.ondot.theme.ColorGray
 import com.jie.ondot.theme.gangwonFontFamily
 
 @Composable
-fun PairHeader() {
+fun InviteHeader() {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(32.dp))
         ODText(

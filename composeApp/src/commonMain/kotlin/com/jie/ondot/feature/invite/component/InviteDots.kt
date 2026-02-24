@@ -1,4 +1,4 @@
-package com.jie.ondot.feature.pair.component
+package com.jie.ondot.feature.invite.component
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -28,7 +28,7 @@ import com.jie.ondot.theme.ColorSecondary
 import kotlin.math.abs
 
 @Composable
-fun PairDots() {
+fun InviteDots() {
     val infiniteTransition = rememberInfiniteTransition(label = "PairDotsTransition")
     val progress by infiniteTransition.animateFloat(
         initialValue = 0f,
@@ -92,6 +92,6 @@ fun PairDots() {
 
 @Preview
 @Composable
-fun PairDotsPreview() {
-    PairDots()
+fun InviteDotsPreview() {
+    InviteDots()
 }
