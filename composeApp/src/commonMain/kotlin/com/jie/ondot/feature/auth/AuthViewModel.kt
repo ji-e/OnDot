@@ -73,16 +73,7 @@ class AuthViewModel(
             return
         }
 
-        pairRepository.getPartnerName(partnerUid).handleResult(
-            onError = { postSideEffect { AuthSideEffect.NavigateToPair } }
-        ) { partnerName ->
-            postSideEffect {
-                AuthSideEffect.NavigateToMain(
-                    partnerUid = partnerUid,
-                    partnerName = partnerName
-                )
-            }
-        }
+        postSideEffect { AuthSideEffect.NavigateToMain }
     }
 
     fun changeToPhoneInputSection() {

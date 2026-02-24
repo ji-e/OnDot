@@ -5,29 +5,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.jie.ondot.component.bottomNav.BottomNavigation
 import com.jie.ondot.component.bottomNav.BottomNavItem
+import com.jie.ondot.component.bottomNav.BottomNavigation
 import com.jie.ondot.feature.home.HomeScreen
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun MainScreen(
     navController: NavController,
-    partnerUid: String,
-    partnerName: String,
     viewModel: MainViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.container.uiState.collectAsState()
-
-    // 초기 파트너 정보 설정
-    LaunchedEffect(partnerUid, partnerName) {
-        viewModel.setPartnerInfo(partnerUid, partnerName)
-    }
 
     Scaffold(
         bottomBar = {
@@ -45,25 +38,27 @@ fun MainScreen(
                 }
             )
         }
-    ) { paddingValues ->
+    ) { _ ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(bottom = 80.dp)
         ) {
             when (uiState.selectedItem) {
                 BottomNavItem.Home -> {
                     HomeScreen(
-                        partnerUid = partnerUid,
-                        partnerName = partnerName
+                        navController = navController,
                     )
                 }
+
                 BottomNavItem.Trace -> {
                     // TODO: TraceScreen 구현 예정
                 }
+
                 BottomNavItem.Us -> {
                     // TODO: UsScreen 구현 예정
                 }
+
                 BottomNavItem.More -> {
                     // TODO: MoreScreen 구현 예정
                 }
