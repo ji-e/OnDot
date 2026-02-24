@@ -1,7 +1,7 @@
 package com.jie.ondot.repository
 
 import com.google.firebase.firestore.FirebaseFirestore
-import com.jie.ondot.model.Pair
+import com.jie.ondot.model.Family
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -92,7 +92,7 @@ class PairRepositoryImpl(
         Unit
     }
 
-    override fun observeMyPair(): Flow<Pair?> = callbackFlow {
+    override fun observeMyFamily(): Flow<Family?> = callbackFlow {
         val uid = authRepository.getCurrentUid()
         if (uid == null) {
             trySend(null)
@@ -108,15 +108,16 @@ class PairRepositoryImpl(
                     return@addSnapshotListener
                 }
                 val doc = snapshot?.documents?.firstOrNull()
-                val pair = doc?.let {
-                    Pair(
-                        pairId = it.getString("pairId") ?: "",
+                val family = doc?.let {
+                    Family(
+                        familyId = it.getString("pairId") ?: "",
+                        name = it.getString("name") ?: "",
                         members = it["members"] as? List<String> ?: emptyList(),
                         alertHours = it.getLong("alertHours")?.toInt() ?: 24,
                         createdAt = it.getLong("createdAt") ?: 0L
                     )
                 }
-                trySend(pair)
+                trySend(family)
             }
         awaitClose { listener.remove() }
     }

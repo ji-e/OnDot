@@ -17,7 +17,7 @@ class PairViewModel(
 
     override val initialState: PairUiState = PairUiState()
 
-    private val myPair = pairRepository.observeMyPair()
+    private val myPair = pairRepository.observeMyFamily()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     init {

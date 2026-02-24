@@ -3,7 +3,7 @@ package com.jie.ondot.repository
 import cocoapods.FirebaseFirestoreInternal.FIRFirestore
 import cocoapods.FirebaseFirestoreInternal.FIRQueryDocumentSnapshot
 import cocoapods.FirebaseFirestoreInternal.FIRQuerySnapshot
-import com.jie.ondot.model.Pair
+import com.jie.ondot.model.Family
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -122,7 +122,7 @@ class PairRepositoryImpl(
             }
     }
 
-    override fun observeMyPair(): Flow<Pair?> = callbackFlow {
+    override fun observeMyFamily(): Flow<Family?> = callbackFlow {
         val uid = authRepository.getCurrentUid()
         if (uid == null) {
             trySend(null)
@@ -138,15 +138,16 @@ class PairRepositoryImpl(
                     return@addSnapshotListener
                 }
                 val doc = snapshot?.documents?.firstOrNull() as? FIRQueryDocumentSnapshot
-                val pair = doc?.data()?.let {
-                    Pair(
-                        pairId = it["pairId"] as? String ?: "",
+                val family = doc?.data()?.let {
+                    Family(
+                        familyId = it["pairId"] as? String ?: "",
+                        name = it["name"] as? String ?: "",
                         members = it["members"] as? List<String> ?: emptyList(),
                         alertHours = (it["alertHours"] as? Long)?.toInt() ?: 24,
                         createdAt = it["createdAt"] as? Long ?: 0L
                     )
                 }
-                trySend(pair)
+                trySend(family)
             }
         awaitClose { listener.remove() }
     }

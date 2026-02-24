@@ -1,6 +1,6 @@
 package com.jie.ondot.repository
 
-import com.jie.ondot.model.Pair
+import com.jie.ondot.model.Family
 import kotlinx.coroutines.flow.Flow
 
 interface PairRepository {
@@ -11,7 +11,7 @@ interface PairRepository {
     suspend fun acceptInvite(code: String): Result<Unit>
 
     // 현재 연결된 pair 구독
-    fun observeMyPair(): Flow<Pair?>
+    fun observeMyFamily(): Flow<Family?>
 
     // 상대방 이름 가져오기
     suspend fun getPartnerName(partnerUid: String): Result<String>
