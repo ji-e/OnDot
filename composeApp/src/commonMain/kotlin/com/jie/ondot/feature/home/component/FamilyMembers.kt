@@ -49,7 +49,7 @@ private fun FamilyMemberItem(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.width(60.dp),
+        modifier = modifier.width(52.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val hasStatus = member.status != null
@@ -68,7 +68,6 @@ private fun FamilyMemberItem(
         Spacer(modifier = Modifier.height(4.dp))
         ODText(
             text = member.name,
-            style = MaterialTheme.typography.bodyLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -92,7 +91,7 @@ private fun FamilyMemberListPreview() {
             FamilyMember(
                 uid = "3",
                 name = "동생",
-                status = Status(emoji = "●")
+                status = Status(emoji = "•")
             )
         )
     )

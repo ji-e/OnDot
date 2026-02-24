@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,7 +22,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jie.ondot.component.ODText
 import com.jie.ondot.model.Emoji
 import com.jie.ondot.model.StatusEmoji
@@ -33,44 +33,44 @@ import com.jie.ondot.theme.gangwonFontFamily
 
 @Composable
 fun EmojiSelectList(
-    selectedEmoji: Emoji,
+    selectedEmoji: Emoji?,
     emojiList: List<Emoji>,
     onSelect: (Emoji) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+            .background(ColorBackground.Background_400),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Spacer(Modifier.height(20.dp))
         ODText(
             text = "오늘의 기분을 함께 전해보세요.",
             style = MaterialTheme.typography.titleMedium,
-            fontSize = 18.sp,
             fontFamily = gangwonFontFamily(),
             fontWeight = FontWeight.SemiBold,
             color = ColorGray.Gray_500,
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(16.dp))
         LazyRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(CircleShape)
-                .background(ColorBackground.Background_400),
-            contentPadding = PaddingValues(horizontal = 12.dp),
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             items(
                 items = emojiList,
-                key = { it.value }
+                key = { it.emoji }
             ) { emoji ->
                 EmojiSelectItem(
                     emoji = emoji,
-                    isSelected = selectedEmoji.value == emoji.value,
+                    isSelected = selectedEmoji?.emoji == emoji.emoji,
                     onClick = { onSelect(emoji) }
                 )
             }
         }
+        Spacer(Modifier.height(24.dp))
     }
 }
 
