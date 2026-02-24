@@ -33,5 +33,7 @@ sealed interface AuthStep {
 sealed interface AuthSideEffect : UiSideEffect {
     data object ExitApp : AuthSideEffect
     data object NavigateToPair : AuthSideEffect
-    data object NavigateToMain: AuthSideEffect
+    data class NavigateToMain(
+        val myUid: String
+    ) : AuthSideEffect
 }

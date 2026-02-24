@@ -18,13 +18,14 @@ import com.jie.ondot.component.topbar.TopBarItem
 import com.jie.ondot.feature.home.component.EmojiSelectList
 import com.jie.ondot.feature.home.component.FamilyMemberList
 import com.jie.ondot.feature.home.component.SendOnDot
-import com.jie.ondot.feature.pair.PairSideEffect
+import com.jie.ondot.feature.invite.InviteSideEffect
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 
 @Composable
 fun HomeScreen(
     navController: NavController,
+    myUid: String,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val sendState by viewModel.sendState.collectAsState()
@@ -37,8 +38,8 @@ fun HomeScreen(
         viewModel = viewModel,
         onSideEffect = { sideEffect ->
             when (sideEffect) {
-                is PairSideEffect.NavigateToStatus -> {
-                    navController.navigate("status/${sideEffect.partnerUid}/${sideEffect.partnerName}") {
+                is InviteSideEffect.NavigateToHome -> {
+                    navController.navigate("main/${sideEffect.myUid}") {
                         popUpTo("pair") { inclusive = true }
                     }
                 }
@@ -53,7 +54,9 @@ fun HomeScreen(
         ) {
             ODTopBar(
                 title = TopBarItem.Title(""),
-                readingItem = null,
+                readingItem = TopBarItem.ReadingItem().copy (
+                    action = viewModel::leaveFamily
+                )
             )
 
             FamilyMemberList(
@@ -69,7 +72,7 @@ fun HomeScreen(
 //                        viewModel.sendStatus()
                 }
             )
-            Spacer(modifier = Modifier.weight(2f))
+            Spacer(modifier = Modifier.weight(1.5f))
             EmojiSelectList(
                 selectedEmoji = uiState.statusEmoji ?: uiState.emojiList.first(),
                 emojiList = uiState.emojiList,

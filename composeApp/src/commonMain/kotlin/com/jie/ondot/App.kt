@@ -1,12 +1,14 @@
 package com.jie.ondot
 
 import androidx.compose.runtime.Composable
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.jie.ondot.feature.auth.AuthScreen
 import com.jie.ondot.feature.main.MainScreen
-import com.jie.ondot.feature.pair.PairScreen
+import com.jie.ondot.feature.invite.PairScreen
 import com.jie.ondot.theme.OnDotTheme
 
 @Composable
@@ -24,8 +26,15 @@ fun App() {
             composable("pair") {
                 PairScreen(navController = navController)
             }
-            composable("main") {
-                MainScreen(navController = navController)
+            composable(
+                route = "main/{myUid}",
+                arguments = listOf(navArgument("myUid") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val myUid = backStackEntry.savedStateHandle["myUid"] ?: ""
+                MainScreen(
+                    navController = navController,
+                    myUid = myUid
+                )
             }
         }
     }

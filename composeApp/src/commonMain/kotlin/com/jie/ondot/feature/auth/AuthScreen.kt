@@ -74,7 +74,7 @@ fun AuthScreen(
                 }
 
                 is AuthSideEffect.NavigateToMain -> {
-                    navController.navigate("main") {
+                    navController.navigate("main/${sideEffect.myUid}") {
                         popUpTo("auth") { inclusive = true }
                     }
                 }

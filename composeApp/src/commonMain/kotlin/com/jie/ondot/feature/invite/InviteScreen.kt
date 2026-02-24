@@ -1,4 +1,4 @@
-package com.jie.ondot.feature.pair
+package com.jie.ondot.feature.invite
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -16,24 +16,24 @@ import com.jie.ondot.base.BaseScreen
 import com.jie.ondot.component.ODText
 import com.jie.ondot.component.topbar.ODTopBar
 import com.jie.ondot.component.topbar.TopBarItem
-import com.jie.ondot.feature.pair.component.CreateInviteCodeSection
-import com.jie.ondot.feature.pair.component.PairDots
-import com.jie.ondot.feature.pair.component.PairHeader
-import com.jie.ondot.feature.pair.component.ReceivedInviteCodeSection
+import com.jie.ondot.feature.invite.component.CreateInviteCodeSection
+import com.jie.ondot.feature.invite.component.InviteDots
+import com.jie.ondot.feature.invite.component.InviteHeader
+import com.jie.ondot.feature.invite.component.ReceivedInviteCodeSection
 import com.jie.ondot.theme.noRippleClickable
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun PairScreen(
     navController: NavController,
-    viewModel: PairViewModel = koinViewModel(),
+    viewModel: InviteViewModel = koinViewModel(),
 ) {
     BaseScreen(
         viewModel = viewModel,
         onSideEffect = { sideEffect ->
             when (sideEffect) {
-                is PairSideEffect.NavigateToStatus -> {
-                    navController.navigate("status/${sideEffect.partnerUid}/${sideEffect.partnerName}") {
+                is InviteSideEffect.NavigateToHome -> {
+                    navController.navigate("main/${sideEffect.myUid}") {
                         popUpTo("pair") { inclusive = true }
                     }
                 }
@@ -57,11 +57,11 @@ fun PairScreen(
             ) {
                 Spacer(Modifier.height(100.dp))
 
-                PairDots()
+                InviteDots()
 
-                PairHeader()
+                InviteHeader()
 
-                if (uiState.pairSection == PairSection.CreateInviteCode) {
+                if (uiState.inviteSection == InviteSection.CreateInviteCode) {
                     CreateInviteCodeSection(
                         inviteCode = uiState.inviteCode,
                         onCreateInviteCode = viewModel::createInvite,
@@ -70,15 +70,15 @@ fun PairScreen(
                 } else {
                     ReceivedInviteCodeSection(
                         error = uiState.codeInputError,
-                        onConnect = viewModel::acceptInvite
+                        onConnect = viewModel::joinFamily
                     )
                 }
 
                 Spacer(Modifier.height(16.dp))
 
                 ODText(
-                    text = if (uiState.pairSection == PairSection.CreateInviteCode) "받은 코드가 있어요" else "취소",
-                    modifier = Modifier.noRippleClickable(onClick = viewModel::togglePairSection)
+                    text = if (uiState.inviteSection == InviteSection.CreateInviteCode) "받은 코드가 있어요" else "취소",
+                    modifier = Modifier.noRippleClickable(onClick = viewModel::toggleInviteSection)
                 )
 
                 Spacer(Modifier.height(32.dp))

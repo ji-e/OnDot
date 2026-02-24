@@ -1,4 +1,4 @@
-package com.jie.ondot.feature.pair.component
+package com.jie.ondot.feature.invite.component
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer

@@ -68,12 +68,14 @@ class AuthViewModel(
         val currentPair = familyRepository.observeMyFamily().first()
         val partnerUid = currentPair?.members?.firstOrNull { it != uid }
 
+        Napier.i(currentPair.toString())
+
         if (currentPair == null || partnerUid == null) {
             postSideEffect { AuthSideEffect.NavigateToPair }
             return
         }
 
-        postSideEffect { AuthSideEffect.NavigateToMain }
+        postSideEffect { AuthSideEffect.NavigateToMain(uid) }
     }
 
     fun changeToPhoneInputSection() {

@@ -1,4 +1,4 @@
-package com.jie.ondot.feature.pair
+package com.jie.ondot.feature.invite
 
 import androidx.lifecycle.viewModelScope
 import com.jie.ondot.base.BaseViewModel
@@ -10,14 +10,14 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 
-class PairViewModel(
+class InviteViewModel(
     private val familyRepository: FamilyRepository,
     private val authRepository: AuthRepository,
-) : BaseViewModel<PairUiState>() {
+) : BaseViewModel<InviteUiState>() {
 
-    override val initialState: PairUiState = PairUiState()
+    override val initialState: InviteUiState = InviteUiState()
 
-    private val myPair = familyRepository.observeMyFamily()
+    val myFamily = familyRepository.observeMyFamily()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     init {
@@ -25,24 +25,17 @@ class PairViewModel(
     }
 
     private fun observePairStatus() {
-        myPair.onEach { pair ->
-            if (pair != null) {
-                navigateToNextScreen(pair.members)
+        myFamily.onEach { family ->
+            if (family != null) {
+                navigateToNextScreen(family.members)
             }
         }.launchIn(viewModelScope)
     }
 
     private suspend fun navigateToNextScreen(members: List<String>) {
         val uid = authRepository.getCurrentUid().default()
-        val partnerUid = members.firstOrNull { it != uid } ?: return
-
-        familyRepository.getPartnerName(partnerUid).handleResult { partnerName ->
-            postSideEffect {
-                PairSideEffect.NavigateToStatus(
-                    partnerUid = partnerUid,
-                    partnerName = partnerName
-                )
-            }
+        postSideEffect {
+            InviteSideEffect.NavigateToHome(uid)
         }
     }
 
@@ -56,7 +49,7 @@ class PairViewModel(
         }
     }
 
-    fun acceptInvite(code: String) {
+    fun joinFamily(code: String) {
         if (code.isBlank()) return
         launchWithLoading {
             familyRepository.joinFamily(code).handleResult(
@@ -71,14 +64,15 @@ class PairViewModel(
         }
     }
 
-    fun togglePairSection() {
+
+    fun toggleInviteSection() {
         reduceState { state ->
             val nextSection =
-                if (state.pairSection == PairSection.CreateInviteCode) PairSection.ReceivedInviteCode
-                else PairSection.CreateInviteCode
+                if (state.inviteSection == InviteSection.CreateInviteCode) InviteSection.ReceivedInviteCode
+                else InviteSection.CreateInviteCode
 
             state.copy(
-                pairSection = nextSection,
+                inviteSection = nextSection,
                 codeInputError = null
             )
         }

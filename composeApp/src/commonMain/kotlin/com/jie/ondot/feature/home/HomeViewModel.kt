@@ -3,8 +3,8 @@ package com.jie.ondot.feature.home
 import androidx.lifecycle.viewModelScope
 import com.jie.ondot.base.BaseViewModel
 import com.jie.ondot.model.Emoji
-import com.jie.ondot.model.StatusEmoji
 import com.jie.ondot.repository.AuthRepository
+import com.jie.ondot.repository.FamilyRepository
 import com.jie.ondot.repository.StatusRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 class HomeViewModel(
     private val statusRepository: StatusRepository,
     private val authRepository: AuthRepository,
+    private val familyRepository: FamilyRepository,
 ) : BaseViewModel<HomeUiState>() {
 
     override val initialState: HomeUiState = HomeUiState()
@@ -57,6 +58,15 @@ class HomeViewModel(
     fun logout() {
         viewModelScope.launch {
             authRepository.signOut()
+        }
+    }
+
+
+    fun leaveFamily() {
+        launchWithLoading {
+            familyRepository.leaveFamily().handleResult {
+                // 나가기 성공 시 처리
+            }
         }
     }
 }
