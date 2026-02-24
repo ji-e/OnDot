@@ -35,3 +35,16 @@ object ColorBackground {
     val Background_400 = Color(0xFFFDFBF8)
 }
 
+object ColorMember {
+    val Member_1 = Color(0xFF8E8476) // Taupe
+    val Member_2 = Color(0xFF9AA089) // Muted Moss
+    val Member_3 = Color(0xFFA78B81) // Dusty Rose
+    val Member_4 = Color(0xFF8B96A0) // Airy Blue
+    val Member_5 = Color(0xFFB4A596) // Warm Sand
+    val Member_6 = Color(0xFF968B9F) // Pale Lavender
+    val Member_7 = Color(0xFF95A3A4) // Cool Sage
+    val Member_8 = Color(0xFFB19D82) // Soft Clay
+    val Member_9 = Color(0xFF7D8377) // Olive Grey
+    val Member_10 = Color(0xFFA197A1) // Smoky Pink
+}
+
