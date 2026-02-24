@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +26,7 @@ import com.jie.ondot.feature.home.component.EmojiSelectList
 import com.jie.ondot.feature.home.component.FamilyMemberList
 import com.jie.ondot.feature.home.component.SendOnDot
 import com.jie.ondot.feature.invite.InviteSideEffect
+import kotlinx.coroutines.delay
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 
@@ -41,6 +43,12 @@ fun HomeScreen(
 //        .observePartner(partnerUid)
 //        .collectAsState(initial = null)
 
+    LaunchedEffect(isEmojiSelectListVisible) {
+        if (isEmojiSelectListVisible) {
+            delay(3000)
+            isEmojiSelectListVisible = false
+        }
+    }
 
     BaseScreen(
         viewModel = viewModel,
@@ -74,7 +82,7 @@ fun HomeScreen(
                     SendOnDot(
                         modifier = Modifier
                             .padding(horizontal = 32.dp)
-                            .padding(bottom = 120.dp)
+                            .padding(bottom = 40.dp)
                             .align(Alignment.Center),
                         statusEmoji = uiState.statusEmoji ?: uiState.emojiList.firstOrNull(),
                         onTap = {
