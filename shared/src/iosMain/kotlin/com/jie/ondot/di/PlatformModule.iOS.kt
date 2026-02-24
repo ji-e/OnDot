@@ -2,8 +2,8 @@ package com.jie.ondot.di
 
 import com.jie.ondot.repository.AuthRepository
 import com.jie.ondot.repository.AuthRepositoryImpl
-import com.jie.ondot.repository.PairRepository
-import com.jie.ondot.repository.PairRepositoryImpl
+import com.jie.ondot.repository.FamilyRepository
+import com.jie.ondot.repository.FamilyRepositoryImpl
 import com.jie.ondot.repository.StatusRepository
 import com.jie.ondot.repository.StatusRepositoryImpl
 import com.jie.ondot.repository.UserRepository
@@ -19,8 +19,8 @@ actual val platformModule = module {
         StatusRepositoryImpl(get())
     }
 
-    single<PairRepository> {
-        PairRepositoryImpl(get())
+    single<FamilyRepository> {
+        FamilyRepositoryImpl(get())
     }
 
     single<UserRepository> {
