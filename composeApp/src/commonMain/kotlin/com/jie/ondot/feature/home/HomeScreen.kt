@@ -1,13 +1,19 @@
 package com.jie.ondot.feature.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -29,6 +35,8 @@ fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val sendState by viewModel.sendState.collectAsState()
+    var isEmojiSelectListVisible by remember { mutableStateOf(false) }
+
 //    val partnerStatus by viewModel
 //        .observePartner(partnerUid)
 //        .collectAsState(initial = null)
@@ -46,39 +54,56 @@ fun HomeScreen(
             }
         }
     ) { uiState ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            ODTopBar(
-                title = TopBarItem.Title(""),
-                readingItem = TopBarItem.ReadingItem().copy (
-                    action = viewModel::leaveFamily
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                ODTopBar(
+                    title = TopBarItem.Title(""),
+                    readingItem = TopBarItem.ReadingItem().copy(
+                        action = viewModel::leaveFamily
+                    )
                 )
-            )
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    FamilyMemberList(
+                        modifier = Modifier.align(Alignment.TopCenter),
+                        familyMemberList = uiState.familyMemberList
+                    )
 
-            FamilyMemberList(
-                familyMemberList = uiState.familyMemberList
-            )
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            SendOnDot(
-                modifier = Modifier,
-                statusEmoji = uiState.statusEmoji ?: uiState.emojiList.first(),
-                onTap = {
-//                        viewModel.sendStatus()
+                    SendOnDot(
+                        modifier = Modifier
+                            .padding(horizontal = 32.dp)
+                            .padding(bottom = 120.dp)
+                            .align(Alignment.Center),
+                        statusEmoji = uiState.statusEmoji ?: uiState.emojiList.firstOrNull(),
+                        onTap = {
+                            if (isEmojiSelectListVisible) {
+                                val emoji = uiState.statusEmoji ?: uiState.emojiList.firstOrNull()
+//                                emoji?.let { viewModel.sendStatus(it.emoji) }
+                                isEmojiSelectListVisible = false
+                            } else {
+                                isEmojiSelectListVisible = true
+                            }
+                        }
+                    )
                 }
-            )
-            Spacer(modifier = Modifier.weight(1.5f))
-            EmojiSelectList(
-                selectedEmoji = uiState.statusEmoji ?: uiState.emojiList.first(),
-                emojiList = uiState.emojiList,
-                onSelect = viewModel::updateStatusEmoji
-            )
-            Spacer(modifier = Modifier.height(12.dp))
+            }
+
+            AnimatedVisibility(
+                modifier = Modifier.align(Alignment.BottomCenter),
+                visible = isEmojiSelectListVisible,
+                enter = slideInVertically { it },
+                exit = slideOutVertically { it }
+            ) {
+                EmojiSelectList(
+                    selectedEmoji = uiState.statusEmoji ?: uiState.emojiList.firstOrNull(),
+                    emojiList = uiState.emojiList,
+                    onSelect = {
+                        viewModel.updateStatusEmoji(it)
+                    }
+                )
+            }
         }
     }
 }
