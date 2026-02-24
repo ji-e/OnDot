@@ -37,7 +37,6 @@ enum class StatusEmoji(val value: String, val emoji: String, val label: String) 
     companion object {
         val emojiList = values().toList().map {
             Emoji(
-                value = it.value,
                 emoji = it.emoji,
                 label = it.label
             )

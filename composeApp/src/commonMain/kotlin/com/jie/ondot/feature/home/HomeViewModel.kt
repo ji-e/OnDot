@@ -6,6 +6,7 @@ import com.jie.ondot.model.Emoji
 import com.jie.ondot.repository.AuthRepository
 import com.jie.ondot.repository.FamilyRepository
 import com.jie.ondot.repository.StatusRepository
+import io.github.aakira.napier.Napier
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,6 +20,10 @@ class HomeViewModel(
 ) : BaseViewModel<HomeUiState>() {
 
     override val initialState: HomeUiState = HomeUiState()
+
+    init {
+        getEmojiList()
+    }
 
     fun updateStatusEmoji(emoji: Emoji) {
         reduceState { state ->
@@ -60,7 +65,17 @@ class HomeViewModel(
             authRepository.signOut()
         }
     }
-
+    
+    private fun getEmojiList() {
+        launchWithLoading {
+            statusRepository.getEmojiList().handleResult { result ->
+                Napier.e(result.toString())
+                reduceState { state ->
+                    state.copy(emojiList = result)
+                }
+            }
+        }
+    }
 
     fun leaveFamily() {
         launchWithLoading {
