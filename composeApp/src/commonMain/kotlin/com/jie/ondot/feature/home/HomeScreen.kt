@@ -52,6 +52,10 @@ fun HomeScreen(
         }
     }
 
+    LaunchedEffect(Unit){
+
+    }
+
     BaseScreen(
         viewModel = viewModel,
         onSideEffect = { sideEffect ->

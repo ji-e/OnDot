@@ -47,7 +47,7 @@ enum class StatusEmoji(val value: String, val emoji: String, val label: String) 
 @Serializable
 data class Status(
     val uid: String = "",
-    val emoji: String = StatusEmoji.ALIVE.value,
-    val sentAt: Long = 0L,
+    val emoji: String? = null,
+    val sentAt: Long? = null,
     val seenAt: Long? = null,
 )

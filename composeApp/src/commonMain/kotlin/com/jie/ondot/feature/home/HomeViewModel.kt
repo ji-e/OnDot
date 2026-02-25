@@ -10,6 +10,7 @@ import io.github.aakira.napier.Napier
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 
@@ -23,13 +24,14 @@ class HomeViewModel(
 
     init {
         getEmojiList()
+        observeFamilyInfo()
     }
 
     fun updateStatusEmoji(emoji: Emoji) {
         reduceState { state ->
             state.copy(statusEmoji = emoji)
         }
-//        sendStatus(emoji.emoji)
+        sendStatus(emoji.emoji)
     }
 
     private val _sendState = MutableStateFlow<HomeViewModel.SendState>(SendState.Idle)
@@ -69,14 +71,38 @@ class HomeViewModel(
     
     private fun getEmojiList() {
         launchWithLoading {
-            statusRepository.getEmojiList().handleResult { result ->
-                Napier.e(result.toString())
+            statusRepository.getEmojiList().handleResult { emojiList ->
+                Napier.e(emojiList.toString())
                 reduceState { state ->
-                    state.copy(emojiList = result)
+                    state.copy(emojiList = emojiList)
                 }
             }
         }
     }
+
+    private fun observeFamilyInfo() {
+        viewModelScope.launch {
+            familyRepository.observeMyFamily().collectLatest { family ->
+                family?.let {
+                    observeMembersStatus(it.members)
+                }
+            }
+        }
+    }
+
+    private fun observeMembersStatus(memberUids: List<String>) {
+        viewModelScope.launch {
+            familyRepository.observeMembersStatus(memberUids)
+                .collect { memberList ->
+                    Napier.e(memberList.size.toString())
+                    Napier.e(memberList.toString())
+                    reduceState { state ->
+                        state.copy(familyMemberList = memberList)
+                    }
+                }
+        }
+    }
+
 
     fun leaveFamily() {
         launchWithLoading {
