@@ -75,9 +75,10 @@ fun HomeScreen(
             ) {
                 ODTopBar(
                     title = TopBarItem.Title(""),
-                    readingItem = TopBarItem.ReadingItem().copy(
-                        action = viewModel::leaveFamily
-                    )
+                    readingItem = null
+//                        TopBarItem.ReadingItem().copy(
+//                        action = viewModel::leaveFamily
+//                    )
                 )
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     FamilyMemberList(
@@ -91,6 +92,7 @@ fun HomeScreen(
                             .padding(bottom = 80.dp)
                             .align(Alignment.Center),
                         statusEmoji = uiState.statusEmoji ?: uiState.emojiList.firstOrNull(),
+                        message = uiState.message,
                         onTap = {
                             isEmojiSelectListVisible = isEmojiSelectListVisible.not()
                         }

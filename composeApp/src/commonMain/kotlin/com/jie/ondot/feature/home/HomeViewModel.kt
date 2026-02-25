@@ -27,13 +27,21 @@ class HomeViewModel(
         reduceState { state ->
             state.copy(statusEmoji = emoji)
         }
+
         sendStatus(emoji.emoji)
     }
 
     private fun sendStatus(emoji: String) {
         launchWithLoading {
             statusRepository.sendStatus(emoji).handleResult {
-                reduceState { it.copy(sendState = SendState.Success) }
+                showSnackbar("전송되었습니다.")
+
+                reduceState {
+                    it.copy(
+                        message = "오늘도 따뜻한 점을 찍었어요.",
+                        sendState = SendState.Success
+                    )
+                }
                 // 3초 후 Idle로 복구
                 delay(3000)
                 reduceState { it.copy(sendState = SendState.Idle) }

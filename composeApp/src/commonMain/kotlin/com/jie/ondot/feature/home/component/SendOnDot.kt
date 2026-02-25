@@ -32,6 +32,7 @@ import com.jie.ondot.utils.default
 @Composable
 fun SendOnDot(
     statusEmoji: Emoji?,
+    message: String,
     onTap: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -42,6 +43,7 @@ fun SendOnDot(
         OnDotCircleButton(
             emoji = statusEmoji?.emoji.default(),
             label = statusEmoji?.label.default(),
+            message = message,
             onTap = onTap
         )
 
@@ -49,7 +51,7 @@ fun SendOnDot(
 
         ODText(
             modifier = Modifier.height(80.dp),
-            text = "오늘 하루도, 무사히",
+            text = message,
             style = MaterialTheme.typography.headlineSmall,
             fontFamily = gangwonFontFamily(),
             textAlign = TextAlign.Center,
@@ -67,6 +69,7 @@ fun SendOnDot(
 private fun OnDotCircleButton(
     emoji: String,
     label: String,
+    message: String,
     onTap: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -124,6 +127,7 @@ private fun SendOnDotPreview() {
             emoji = "•",
             label = "나 잘 있어요"
         ),
+        message = "오늘 하루도, 무사히",
         onTap = {}
     )
 }
