@@ -3,6 +3,7 @@ package com.jie.ondot.repository
 import cocoapods.FirebaseFirestoreInternal.FIRDocumentSnapshot
 import cocoapods.FirebaseFirestoreInternal.FIRFirestore
 import cocoapods.FirebaseMessaging.FIRMessaging
+import com.jie.ondot.model.Emoji
 import com.jie.ondot.model.Status
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.channels.awaitClose
@@ -92,5 +93,29 @@ class StatusRepositoryImpl(
 
     override suspend fun getFcmToken(): String? {
         return FIRMessaging.messaging().FCMToken
+    }
+
+    override suspend fun getEmojiList(): Result<List<Emoji>> {
+        return kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+            db.collectionWithPath("emoji")
+                .documentWithPath("default")
+                .getDocumentWithCompletion { snapshot, error ->
+                    if (error != null || snapshot == null) {
+                        cont.resume(Result.success(emptyList()))
+                        return@getDocumentWithCompletion
+                    }
+
+                    val data = snapshot.data() as? Map<Any?, *>
+                    val list = data?.get("emojiList") as? List<Map<Any?, *>> ?: emptyList()
+
+                    val emojiList = list.map {
+                        Emoji(
+                            emoji = it["emoji"] as? String ?: "",
+                            label = it["label"] as? String ?: ""
+                        )
+                    }
+                    cont.resume(Result.success(emojiList))
+                }
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.jie.ondot.repository
 
+import com.jie.ondot.model.Emoji
 import com.jie.ondot.model.Status
 import kotlinx.coroutines.flow.Flow
 
@@ -15,4 +16,6 @@ interface StatusRepository {
     
     // FCM 토큰 가져오기
     suspend fun getFcmToken(): String?
+
+    suspend fun getEmojiList(): Result<List<Emoji>>
 }

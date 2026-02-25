@@ -22,7 +22,9 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -42,10 +44,20 @@ fun ODButton(
     buttonSize: ButtonSize = ButtonSize.LARGE,
     enabled: Boolean = true,
     isRounded: Boolean = false,
+    isHapticFeedback: Boolean = false,
     colors: ButtonColors? = null,
     onClick: () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
+    val haptic = LocalHapticFeedback.current
+
+    val clickAction = {
+        focusManager.clearFocus()
+        if (enabled && isHapticFeedback) {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+        onClick()
+    }
 
     val defaultColor = ColorGray.Gray_700
     val disabledColor = ColorGray.Gray_400
@@ -53,10 +65,7 @@ fun ODButton(
     when (buttonStyle) {
         ButtonStyle.ELEVATED -> {
             ElevatedButton(
-                onClick = {
-                    focusManager.clearFocus()
-                    onClick()
-                },
+                onClick = clickAction,
                 enabled = enabled,
                 contentPadding = PaddingValues(horizontal = 12.dp),
                 modifier = modifier.height(buttonSize.buttonHeight),
@@ -77,10 +86,7 @@ fun ODButton(
 
         ButtonStyle.FILLED -> {
             Button(
-                onClick = {
-                    focusManager.clearFocus()
-                    onClick()
-                },
+                onClick = clickAction,
                 enabled = enabled,
                 contentPadding = PaddingValues(horizontal = 12.dp),
                 modifier = modifier.height(buttonSize.buttonHeight),
@@ -100,10 +106,7 @@ fun ODButton(
 
         ButtonStyle.TONAL -> {
             FilledTonalButton(
-                onClick = {
-                    focusManager.clearFocus()
-                    onClick()
-                },
+                onClick = clickAction,
                 enabled = enabled,
                 contentPadding = PaddingValues(horizontal = 12.dp),
                 modifier = modifier.height(buttonSize.buttonHeight),
@@ -124,10 +127,7 @@ fun ODButton(
 
         ButtonStyle.OUTLINED -> {
             OutlinedButton(
-                onClick = {
-                    focusManager.clearFocus()
-                    onClick()
-                },
+                onClick = clickAction,
                 enabled = enabled,
                 contentPadding = PaddingValues(horizontal = 12.dp),
                 modifier = modifier.height(buttonSize.buttonHeight),
@@ -147,10 +147,7 @@ fun ODButton(
 
         ButtonStyle.TEXT -> {
             TextButton(
-                onClick = {
-                    focusManager.clearFocus()
-                    onClick()
-                },
+                onClick = clickAction,
                 enabled = enabled,
                 contentPadding = PaddingValues(horizontal = 12.dp),
                 modifier = modifier.height(buttonSize.buttonHeight),
@@ -176,14 +173,19 @@ fun ODIconButton(
     iconRes: DrawableResource,
     contentDescription: String? = null,
     enabled: Boolean = true,
+    isHapticFeedback: Boolean = false,
     tint: Color = ColorGray.Gray_700,
     onClick: () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
+    val haptic = LocalHapticFeedback.current
 
     IconButton(
         onClick = {
             focusManager.clearFocus()
+            if (enabled && isHapticFeedback) {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            }
             onClick()
         },
         modifier = iconButtonModifier,
@@ -207,11 +209,10 @@ fun ODFloatingButton(
     buttonSize: ButtonSize = ButtonSize.MEDIUM,
     enabled: Boolean = true,
     isRounded: Boolean = false,
+    isHapticFeedback: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val focusManager = LocalFocusManager.current
-
-    Column() {
+    Column {
         Spacer(modifier = Modifier.height(20.dp))
 
         ODButton(
@@ -221,10 +222,8 @@ fun ODFloatingButton(
             buttonSize = buttonSize,
             enabled = enabled,
             isRounded = isRounded,
-            onClick = {
-                focusManager.clearFocus()
-                onClick()
-            }
+            isHapticFeedback = isHapticFeedback,
+            onClick = onClick
         )
     }
 }

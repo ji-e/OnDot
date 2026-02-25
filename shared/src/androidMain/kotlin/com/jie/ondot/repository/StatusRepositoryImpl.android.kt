@@ -3,6 +3,7 @@ package com.jie.ondot.repository
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.messaging.FirebaseMessaging
+import com.jie.ondot.model.Emoji
 import com.jie.ondot.model.Status
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -94,6 +95,22 @@ class StatusRepositoryImpl(
             FirebaseMessaging.getInstance().token.await()
         } catch (e: Exception) {
             null
+        }
+    }
+
+    override suspend fun getEmojiList(): Result<List<Emoji>> {
+        return try {
+            val snapshot = db.collection("emoji").document("default").get().await()
+            val list = snapshot.get("emojiList") as? List<Map<String, String>> ?: emptyList()
+            val emojis = list.map {
+                Emoji(
+                    emoji = it["emoji"] ?: "",
+                    label = it["label"] ?: ""
+                )
+            }
+            Result.success(emojis)
+        } catch (e: Exception) {
+            Result.success(emptyList())
         }
     }
 }

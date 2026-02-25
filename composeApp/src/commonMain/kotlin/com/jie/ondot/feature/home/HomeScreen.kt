@@ -1,15 +1,27 @@
 package com.jie.ondot.feature.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.jie.ondot.base.BaseScreen
@@ -19,6 +31,7 @@ import com.jie.ondot.feature.home.component.EmojiSelectList
 import com.jie.ondot.feature.home.component.FamilyMemberList
 import com.jie.ondot.feature.home.component.SendOnDot
 import com.jie.ondot.feature.invite.InviteSideEffect
+import kotlinx.coroutines.delay
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 
@@ -27,12 +40,17 @@ fun HomeScreen(
     navController: NavController,
     myUid: String,
     viewModel: HomeViewModel = koinViewModel(),
+    onShowBottomBar: (Boolean) -> Unit = {},
 ) {
-    val sendState by viewModel.sendState.collectAsState()
-//    val partnerStatus by viewModel
-//        .observePartner(partnerUid)
-//        .collectAsState(initial = null)
+    var isEmojiSelectListVisible by remember { mutableStateOf(false) }
 
+    LaunchedEffect(isEmojiSelectListVisible) {
+        onShowBottomBar(isEmojiSelectListVisible.not())
+        if (isEmojiSelectListVisible) {
+            delay(5000)
+            isEmojiSelectListVisible = false
+        }
+    }
 
     BaseScreen(
         viewModel = viewModel,
@@ -46,39 +64,71 @@ fun HomeScreen(
             }
         }
     ) { uiState ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            ODTopBar(
-                title = TopBarItem.Title(""),
-                readingItem = TopBarItem.ReadingItem().copy (
-                    action = viewModel::leaveFamily
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                ODTopBar(
+                    title = TopBarItem.Title(""),
+                    readingItem = TopBarItem.ReadingItem().copy(
+                        action = viewModel::leaveFamily
+                    )
                 )
-            )
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    FamilyMemberList(
+                        modifier = Modifier.align(Alignment.TopCenter),
+                        familyMemberList = uiState.familyMemberList
+                    )
 
-            FamilyMemberList(
-                familyMemberList = uiState.familyMemberList
-            )
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            SendOnDot(
-                modifier = Modifier,
-                statusEmoji = uiState.statusEmoji ?: uiState.emojiList.first(),
-                onTap = {
-//                        viewModel.sendStatus()
+                    SendOnDot(
+                        modifier = Modifier
+                            .padding(horizontal = 32.dp)
+                            .padding(bottom = 80.dp)
+                            .align(Alignment.Center),
+                        statusEmoji = uiState.statusEmoji ?: uiState.emojiList.firstOrNull(),
+                        onTap = {
+                            isEmojiSelectListVisible = isEmojiSelectListVisible.not()
+                        }
+                    )
                 }
-            )
-            Spacer(modifier = Modifier.weight(1.5f))
-            EmojiSelectList(
-                selectedEmoji = uiState.statusEmoji ?: uiState.emojiList.first(),
-                emojiList = uiState.emojiList,
-                onSelect = viewModel::updateStatusEmoji
-            )
-            Spacer(modifier = Modifier.height(12.dp))
+            }
+
+            // Dim Layer
+            AnimatedVisibility(
+                visible = isEmojiSelectListVisible,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.5f))
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) {
+                            isEmojiSelectListVisible = false
+                        }
+                )
+            }
+
+            // Bottom Sheet 느낌의 EmojiSelectList
+            AnimatedVisibility(
+                modifier = Modifier.align(Alignment.BottomCenter),
+                visible = isEmojiSelectListVisible,
+                enter = slideInVertically { it },
+                exit = slideOutVertically { it }
+            ) {
+                EmojiSelectList(
+                    selectedEmoji = uiState.statusEmoji ?: uiState.emojiList.firstOrNull(),
+                    emojiList = uiState.emojiList,
+                    onSelect = {
+                        viewModel.updateStatusEmoji(it)
+                        isEmojiSelectListVisible = false
+                    }
+                )
+            }
         }
     }
 }

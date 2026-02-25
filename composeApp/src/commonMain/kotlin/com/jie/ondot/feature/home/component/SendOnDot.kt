@@ -2,7 +2,6 @@ package com.jie.ondot.feature.home.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -46,9 +45,10 @@ fun SendOnDot(
             onTap = onTap
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
         ODText(
+            modifier = Modifier.height(80.dp),
             text = "오늘 하루도, 무사히",
             style = MaterialTheme.typography.headlineSmall,
             fontFamily = gangwonFontFamily(),
@@ -68,7 +68,7 @@ private fun OnDotCircleButton(
     emoji: String,
     label: String,
     onTap: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val shadowColor = ColorPrimary.Primary_700
 
@@ -97,24 +97,22 @@ private fun OnDotCircleButton(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(
-            modifier = Modifier.size(64.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            ODText(
-                text = emoji,
-                color = ColorGray.White,
-                style = MaterialTheme.typography.displayMedium,
-                fontFamily = gangwonFontFamily(),
-            )
-        }
+        ODText(
+            text = emoji,
+            color = ColorGray.White,
+            style = MaterialTheme.typography.displayMedium,
+            fontFamily = gangwonFontFamily(),
+        )
+        Spacer(modifier = Modifier.height(4.dp))
         ODText(
             text = label,
             color = ColorGray.White,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
+            fontSize = 20.sp,
             fontFamily = gangwonFontFamily(),
             fontWeight = FontWeight.SemiBold,
         )
+        Spacer(modifier = Modifier.height(4.dp))
     }
 }
 
@@ -123,9 +121,8 @@ private fun OnDotCircleButton(
 private fun SendOnDotPreview() {
     SendOnDot(
         statusEmoji = Emoji(
-            value = "alive",
-            emoji = "●",
-            label = "나 잘 있어요."
+            emoji = "•",
+            label = "나 잘 있어요"
         ),
         onTap = {}
     )
