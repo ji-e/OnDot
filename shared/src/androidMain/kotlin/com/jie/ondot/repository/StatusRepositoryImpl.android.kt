@@ -2,6 +2,7 @@ package com.jie.ondot.repository
 
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.Query
 import com.google.firebase.messaging.FirebaseMessaging
 import com.jie.ondot.model.Emoji
 import com.jie.ondot.model.Status
@@ -21,19 +22,39 @@ class StatusRepositoryImpl(
             ?: return Result.failure(Exception("로그인 필요"))
 
         return try {
-            val status = mapOf(
+            val sentAt = System.currentTimeMillis()
+            val statusData = mapOf(
                 "uid" to uid,
                 "emoji" to emoji,
-                "sentAt" to System.currentTimeMillis(),
+                "sentAt" to sentAt,
                 "seenAt" to null
             )
+            val batch = db.batch()
+
             // latest 덮어쓰기
-            db.collection("users")
+            val latestRef = db
+                .collection("users")
                 .document(uid)
                 .collection("status")
                 .document("latest")
-                .set(status)
-                .await()
+
+            batch.set(latestRef, statusData)
+
+            // history 누적
+            val historyRef = db
+                .collection("users")
+                .document(uid)
+                .collection("statusHistory")
+                .document()
+
+            batch.set(
+                historyRef, mapOf(
+                    "emoji" to emoji,
+                    "sentAt" to sentAt
+                )
+            )
+
+            batch.commit().await()
 
             Result.success(Unit)
         } catch (e: Exception) {
@@ -65,6 +86,54 @@ class StatusRepositoryImpl(
                 }
             awaitClose { listener.remove() }
         }
+
+    override fun observeMyHistory(): Flow<List<Status>> = callbackFlow {
+        val uid = authRepository.getCurrentUid()
+        if (uid == null) {
+            trySend(emptyList()); close(); return@callbackFlow
+        }
+
+        val listener = db.collection("users").document(uid)
+            .collection("statusHistory")
+            .orderBy("sentAt", Query.Direction.DESCENDING)
+            .limit(30)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    trySend(emptyList()); return@addSnapshotListener
+                }
+                val list = snapshot?.documents?.map {
+                    Status(
+                        uid = uid,
+                        emoji = it.getString("emoji"),
+                        sentAt = it.getLong("sentAt")
+                    )
+                } ?: emptyList()
+                trySend(list)
+            }
+        awaitClose { listener.remove() }
+    }
+
+    // 특정 멤버 히스토리 구독
+    override fun observeMemberHistory(uid: String): Flow<List<Status>> = callbackFlow {
+        val listener = db.collection("users").document(uid)
+            .collection("statusHistory")
+            .orderBy("sentAt", Query.Direction.DESCENDING)
+            .limit(30)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    trySend(emptyList()); return@addSnapshotListener
+                }
+                val list = snapshot?.documents?.map {
+                    Status(
+                        uid = uid,
+                        emoji = it.getString("emoji"),
+                        sentAt = it.getLong("sentAt")
+                    )
+                } ?: emptyList()
+                trySend(list)
+            }
+        awaitClose { listener.remove() }
+    }
 
     override suspend fun saveFcmToken(token: String): Result<Unit> {
         val uid = authRepository.getCurrentUid()
