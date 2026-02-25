@@ -2,6 +2,7 @@ package com.jie.ondot.repository
 
 import cocoapods.FirebaseFirestoreInternal.FIRDocumentSnapshot
 import cocoapods.FirebaseFirestoreInternal.FIRFirestore
+import cocoapods.FirebaseFirestoreInternal.FIRQueryDocumentSnapshot
 import cocoapods.FirebaseMessaging.FIRMessaging
 import com.jie.ondot.model.Emoji
 import com.jie.ondot.model.Status
@@ -9,6 +10,7 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSDate
 import platform.Foundation.NSError
 import platform.Foundation.NSNumber
@@ -26,24 +28,44 @@ class StatusRepositoryImpl(
         val uid = authRepository.getCurrentUid()
             ?: return Result.failure(Exception("로그인 필요"))
 
-        return kotlinx.coroutines.suspendCancellableCoroutine { cont ->
-            val data: Map<Any?, *> = mapOf(
+        return suspendCancellableCoroutine { cont ->
+            val sentAt = (NSDate().timeIntervalSince1970 * 1000).toLong()
+            val statusData: Map<Any?, *> = mapOf(
                 "uid" to uid,
                 "emoji" to emoji,
-                "sentAt" to (NSDate().timeIntervalSince1970 * 1000).toLong(),
+                "sentAt" to sentAt,
                 "seenAt" to null
             )
-            db.collectionWithPath("users")
+
+            val batch = db.batch()
+
+            // latest
+            val latestRef = db.collectionWithPath("users")
                 .documentWithPath(uid)
                 .collectionWithPath("status")
                 .documentWithPath("latest")
-                .setData(data) { error: NSError? ->
-                    if (error != null) {
-                        cont.resume(Result.failure(Exception(error.localizedDescription)))
-                    } else {
-                        cont.resume(Result.success(Unit))
-                    }
-                }
+
+            batch.setData(statusData, forDocument = latestRef)
+
+            // history
+            val historyRef = db.collectionWithPath("users")
+                .documentWithPath(uid)
+                .collectionWithPath("statusHistory")
+                .documentWithAutoID()
+
+            batch.setData(
+                mapOf(
+                    "emoji" to emoji,
+                    "sentAt" to sentAt
+                ) as Map<Any?, *>, forDocument = historyRef
+            )
+
+            batch.commitWithCompletion { error ->
+                if (error != null)
+                    cont.resume(Result.failure(Exception(error.localizedDescription)))
+                else
+                    cont.resume(Result.success(Unit))
+            }
         }
     }
 
@@ -72,6 +94,57 @@ class StatusRepositoryImpl(
                 }
             awaitClose { listener.remove() }
         }
+
+    override fun observeMyHistory(): Flow<List<Status>> = callbackFlow {
+        val uid = authRepository.getCurrentUid()
+        if (uid == null) {
+            trySend(emptyList()); close(); return@callbackFlow
+        }
+
+        val listener = db.collectionWithPath("users")
+            .documentWithPath(uid)
+            .collectionWithPath("statusHistory")
+            .queryOrderedByField("sentAt", descending = true)
+            .queryLimitedTo(30)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    trySend(emptyList()); return@addSnapshotListener
+                }
+                val list = snapshot?.documents()?.mapNotNull { doc ->
+                    val d = (doc as? FIRQueryDocumentSnapshot)?.data() ?: return@mapNotNull null
+                    Status(
+                        uid = uid,
+                        emoji = d["emoji"] as? String ?: "alive",
+                        sentAt = d["sentAt"] as? Long ?: 0L
+                    )
+                } ?: emptyList()
+                trySend(list)
+            }
+        awaitClose { listener.remove() }
+    }
+
+    override fun observeMemberHistory(uid: String): Flow<List<Status>> = callbackFlow {
+        val listener = db.collectionWithPath("users")
+            .documentWithPath(uid)
+            .collectionWithPath("statusHistory")
+            .queryOrderedByField("sentAt", descending = true)
+            .queryLimitedTo(30)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    trySend(emptyList()); return@addSnapshotListener
+                }
+                val list = snapshot?.documents()?.mapNotNull { doc ->
+                    val d = (doc as? FIRQueryDocumentSnapshot)?.data() ?: return@mapNotNull null
+                    Status(
+                        uid = uid,
+                        emoji = d["emoji"] as? String ?: "alive",
+                        sentAt = d["sentAt"] as? Long ?: 0L
+                    )
+                } ?: emptyList()
+                trySend(list)
+            }
+        awaitClose { listener.remove() }
+    }
 
     override suspend fun saveFcmToken(token: String): Result<Unit> {
         val uid = authRepository.getCurrentUid()
