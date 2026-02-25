@@ -38,7 +38,6 @@ import kotlin.time.Clock
 @Composable
 fun HomeScreen(
     navController: NavController,
-    myUid: String,
     viewModel: HomeViewModel = koinViewModel(),
     onShowBottomBar: (Boolean) -> Unit = {},
 ) {
