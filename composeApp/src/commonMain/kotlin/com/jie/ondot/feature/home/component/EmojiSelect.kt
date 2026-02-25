@@ -125,7 +125,7 @@ fun EmojiSelectList(
         Spacer(Modifier.height(24.dp))
 
         ODButton(
-            label = "온점만 보내기",
+            label = "그냥 온점만 찍기",
             onClick = { onSelect(emojiList.first()) },
             isHapticFeedback = true,
             modifier = Modifier
