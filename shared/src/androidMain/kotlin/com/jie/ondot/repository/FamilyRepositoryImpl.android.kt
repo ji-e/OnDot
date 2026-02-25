@@ -144,8 +144,8 @@ class FamilyRepositoryImpl(
                         status = snap?.let {
                             Status(
                                 uid = uid,
-                                emoji = it.getString("emoji") ?: "alive",
-                                sentAt = it.getLong("sentAt") ?: 0L
+                                emoji = it.getString("emoji"),
+                                sentAt = it.getLong("sentAt")
                             )
                         }
                     )

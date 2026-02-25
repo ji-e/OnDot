@@ -65,12 +65,12 @@ class AuthViewModel(
 
     private suspend fun navigateToNextScreen(uid: String) {
         // StateFlow의 초기 null 대신 실제 DB의 첫 번째 결과가 올 때까지 대기
-        val currentPair = familyRepository.observeMyFamily().first()
-        val partnerUid = currentPair?.members?.firstOrNull { it != uid }
+        val currentFamily = familyRepository.observeMyFamily().first()
+        val partnerUid = currentFamily?.members?.firstOrNull { it != uid }
 
-        Napier.i(currentPair.toString())
+        Napier.i(currentFamily.toString())
 
-        if (currentPair == null || partnerUid == null) {
+        if (currentFamily == null || partnerUid == null) {
             postSideEffect { AuthSideEffect.NavigateToPair }
             return
         }

@@ -52,7 +52,7 @@ private fun FamilyMemberItem(
         modifier = modifier.width(52.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val hasStatus = member.status != null
+        val hasStatus = member.status?.emoji != null
         val emoji = member.status?.emoji ?: "∙"
 
         Box(

@@ -196,8 +196,8 @@ class FamilyRepositoryImpl(
                         status = snap?.data()?.let { d ->
                             Status(
                                 uid = uid,
-                                emoji = d["emoji"] as? String ?: "alive",
-                                sentAt = (d["sentAt"] as? NSNumber)?.longValue.default()
+                                emoji = d["emoji"] as? String,
+                                sentAt = (d["sentAt"] as? NSNumber)?.longValue
                             )
                         }
                     )
