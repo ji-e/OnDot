@@ -1,14 +1,19 @@
 package com.jie.ondot.feature.main
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.jie.ondot.component.bottomNav.BottomNavItem
 import com.jie.ondot.component.bottomNav.BottomNavigation
@@ -22,9 +27,46 @@ fun MainScreen(
     viewModel: MainViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.container.uiState.collectAsState()
+    var isBottomBarVisible by remember { mutableStateOf(true) }
 
-    Scaffold(
-        bottomBar = {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize()
+        ) { _ ->
+            Box(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                when (uiState.selectedItem) {
+                    BottomNavItem.Home -> {
+                        HomeScreen(
+                            navController = navController,
+                            myUid = myUid,
+                            onShowBottomBar = { isBottomBarVisible = it }
+                        )
+                    }
+
+                    BottomNavItem.Trace -> {
+                        // TODO: TraceScreen 구현 예정
+                    }
+
+                    BottomNavItem.Us -> {
+                        // TODO: UsScreen 구현 예정
+                    }
+
+                    BottomNavItem.More -> {
+                        // TODO: MoreScreen 구현 예정
+                    }
+                }
+            }
+        }
+
+        // BottomNavigation을 Scaffold 외부의 Box Overlay로 배치하여 컨텐츠 크기 변화를 방지합니다.
+        AnimatedVisibility(
+            modifier = Modifier.align(Alignment.BottomCenter),
+            visible = isBottomBarVisible,
+            enter = slideInVertically(initialOffsetY = { it }),
+            exit = slideOutVertically(targetOffsetY = { it })
+        ) {
             BottomNavigation(
                 selectedItem = uiState.selectedItem.route,
                 onItemSelected = { route ->
@@ -38,33 +80,6 @@ fun MainScreen(
                     viewModel.onTabSelected(item)
                 }
             )
-        }
-    ) { _ ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(bottom = 80.dp)
-        ) {
-            when (uiState.selectedItem) {
-                BottomNavItem.Home -> {
-                    HomeScreen(
-                        navController = navController,
-                        myUid = myUid
-                    )
-                }
-
-                BottomNavItem.Trace -> {
-                    // TODO: TraceScreen 구현 예정
-                }
-
-                BottomNavItem.Us -> {
-                    // TODO: UsScreen 구현 예정
-                }
-
-                BottomNavItem.More -> {
-                    // TODO: MoreScreen 구현 예정
-                }
-            }
         }
     }
 }

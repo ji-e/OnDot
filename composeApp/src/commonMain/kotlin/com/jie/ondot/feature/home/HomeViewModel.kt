@@ -29,6 +29,7 @@ class HomeViewModel(
         reduceState { state ->
             state.copy(statusEmoji = emoji)
         }
+//        sendStatus(emoji.emoji)
     }
 
     private val _sendState = MutableStateFlow<HomeViewModel.SendState>(SendState.Idle)
