@@ -76,7 +76,7 @@ private fun OnDotCircleButton(
         modifier = modifier
             .padding(20.dp)
             .bounceClickable(onClick = onTap)
-            .size(160.dp)
+            .size(180.dp)
             .drawBehind {
                 val buttonRadius = size.minDimension / 2
                 val shadowSpread = 16.dp.toPx()
@@ -100,7 +100,7 @@ private fun OnDotCircleButton(
         ODText(
             text = emoji,
             color = ColorGray.White,
-            style = MaterialTheme.typography.displaySmall,
+            style = MaterialTheme.typography.displayMedium,
             fontFamily = gangwonFontFamily(),
         )
         Spacer(modifier = Modifier.height(4.dp))
@@ -112,6 +112,7 @@ private fun OnDotCircleButton(
             fontFamily = gangwonFontFamily(),
             fontWeight = FontWeight.SemiBold,
         )
+        Spacer(modifier = Modifier.height(4.dp))
     }
 }
 
@@ -120,8 +121,8 @@ private fun OnDotCircleButton(
 private fun SendOnDotPreview() {
     SendOnDot(
         statusEmoji = Emoji(
-            emoji = "●",
-            label = "나 잘 있어요."
+            emoji = "•",
+            label = "나 잘 있어요"
         ),
         onTap = {}
     )
