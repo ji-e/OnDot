@@ -9,8 +9,7 @@ data class HomeUiState(
     val statusEmoji: Emoji? = null,
     val emojiList: List<Emoji> = emptyList(),
     val familyMemberList: List<FamilyMember> = emptyList(),
-    val partnerUid: String = "",
-    val partnerName: String = "",
+    val message: String = "오늘 하루도, 무사히",
     val sendState: SendState = SendState.Idle,
 ) : BaseUiState
 
