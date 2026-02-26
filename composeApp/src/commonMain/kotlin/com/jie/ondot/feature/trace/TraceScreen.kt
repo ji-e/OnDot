@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -71,6 +73,26 @@ fun TraceScreenContent(
     }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
+    var isProgrammaticScrolling by remember { mutableStateOf(false) }
+
+    LaunchedEffect(listState, uiState.historyList) {
+        snapshotFlow { listState.firstVisibleItemIndex }
+            .collect { index ->
+                if (!isProgrammaticScrolling && index in uiState.historyList.indices) {
+                    uiState.historyList[index].sentAt?.let { timestamp ->
+                        val date = Instant.fromEpochMilliseconds(timestamp)
+                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                            .date
+                        if (selectedDate != date) {
+                            selectedDate = date
+                            if (currentMonth.month != date.month || currentMonth.year != date.year) {
+                                currentMonth = LocalDate(date.year, date.month, 1)
+                            }
+                        }
+                    }
+                }
+            }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         ODTopBar(
@@ -108,7 +130,9 @@ fun TraceScreenContent(
                 }
                 if (index != -1) {
                     scope.launch {
+                        isProgrammaticScrolling = true
                         listState.animateScrollToItem(index)
+                        isProgrammaticScrolling = false
                     }
                 }
             }
