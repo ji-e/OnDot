@@ -139,19 +139,17 @@ fun LabelText(
     ) {
         ODText(
             text = text,
-            style = Typography().titleSmall.copy(
-                color = textColor,
-                fontWeight = FontWeight.SemiBold
-            ),
+            style = Typography().titleSmall,
+            color = textColor,
+            fontWeight = FontWeight.SemiBold,
         )
 
         if (isRequire) {
             ODText(
                 text = "*",
-                style = Typography().titleSmall.copy(
-                    color = ColorPrimary.Primary_700,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                style = Typography().titleSmall,
+                color = ColorPrimary.Primary_700,
+                fontWeight = FontWeight.SemiBold,
             )
         }
     }
