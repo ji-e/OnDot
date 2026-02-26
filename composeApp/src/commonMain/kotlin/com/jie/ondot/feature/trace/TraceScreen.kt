@@ -1,15 +1,37 @@
 package com.jie.ondot.feature.trace
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.jie.ondot.base.BaseScreen
 import com.jie.ondot.component.topbar.ODTopBar
 import com.jie.ondot.component.topbar.TopBarItem
+import com.jie.ondot.feature.trace.component.Calendar
+import com.jie.ondot.feature.trace.component.TraceHeader
 import com.jie.ondot.feature.trace.component.TraceLazyColumn
+import com.jie.ondot.model.Status
+import com.jie.ondot.theme.OnDotTheme
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.todayIn
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Clock
 
 @Composable
 fun TraceScreen(
@@ -19,13 +41,88 @@ fun TraceScreen(
     BaseScreen(
         viewModel = viewModel,
     ) { uiState ->
-        Column(modifier = Modifier.fillMaxSize()) {
-            ODTopBar(
-                title = TopBarItem.Title("흔적"),
-                readingItem = null
-            )
+        TraceScreenContent(
+            uiState = uiState,
+            onPrevMonth = { /* ViewModel action if needed */ },
+            onNextMonth = { /* ViewModel action if needed */ }
+        )
+    }
+}
 
-            TraceLazyColumn(historyList = uiState.historyList)
+@Composable
+fun TraceScreenContent(
+    uiState: TraceUiState,
+    initialMonth: LocalDate = Clock.System.todayIn(TimeZone.currentSystemDefault()).let {
+        LocalDate(it.year, it.month, 1)
+    },
+    onPrevMonth: () -> Unit = {},
+    onNextMonth: () -> Unit = {},
+) {
+    var currentMonth by remember(initialMonth) {
+        mutableStateOf(initialMonth)
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        ODTopBar(
+            title = TopBarItem.Title(""),
+            readingItem = null,
+            trailingCustomItem = TopBarItem.TrailingCustomItem {
+                TraceHeader(
+                    modifier = Modifier.padding(end = 20.dp),
+                    currentMonth = currentMonth,
+                    historyList = uiState.historyList,
+                    onPrevMonth = {
+                        currentMonth = currentMonth.minus(1, DateTimeUnit.MONTH)
+                        onPrevMonth()
+                    },
+                    onNextMonth = {
+                        currentMonth = currentMonth.plus(1, DateTimeUnit.MONTH)
+                        onNextMonth()
+                    }
+                )
+            }
+        )
+
+        Calendar(
+            currentMonth = currentMonth,
+            historyList = uiState.historyList
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        TraceLazyColumn(historyList = uiState.historyList)
+    }
+}
+
+@Preview
+@Composable
+fun TraceScreenPreview() {
+    val timeZone = TimeZone.currentSystemDefault()
+    val previewMonth = LocalDate(2026, 2, 25)
+    val now = previewMonth.atStartOfDayIn(timeZone)
+
+    val mockHistory = listOf(
+        Status(emoji = "😊", sentAt = now.toEpochMilliseconds()),
+        Status(
+            emoji = "😴",
+            sentAt = now.minus(1, DateTimeUnit.DAY, timeZone).toEpochMilliseconds()
+        ),
+        Status(
+            emoji = "😐",
+            sentAt = now.minus(2, DateTimeUnit.DAY, timeZone).toEpochMilliseconds()
+        ),
+        Status(
+            emoji = "•",
+            sentAt = now.minus(4, DateTimeUnit.DAY, timeZone).toEpochMilliseconds()
+        ),
+    )
+
+    OnDotTheme {
+        Box(modifier = Modifier.fillMaxSize()) {
+            TraceScreenContent(
+                uiState = TraceUiState(historyList = mockHistory),
+                initialMonth = previewMonth
+            )
         }
     }
 }
