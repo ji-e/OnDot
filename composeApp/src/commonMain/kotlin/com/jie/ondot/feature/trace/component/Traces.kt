@@ -6,30 +6,45 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.jie.ondot.component.ODText
 import com.jie.ondot.feature.home.toRelativeTime
 import com.jie.ondot.model.Status
+import com.jie.ondot.utils.default
 
 @Composable
 fun TraceLazyColumn(
     historyList: List<Status>,
-    modifier: Modifier = Modifier
-){
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 32.dp)
-    ) {
-        items(historyList) { status ->
-            TraceItem(status = status)
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize()) {
+        ODText(
+            text = "나의 흔적",
+            modifier = Modifier.padding(horizontal = 32.dp),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 32.dp)
+        ) {
+            items(historyList) { status ->
+                TraceItem(status = status)
+            }
         }
     }
 }
@@ -37,29 +52,26 @@ fun TraceLazyColumn(
 @Composable
 fun TraceItem(
     modifier: Modifier = Modifier,
-    status: Status
+    status: Status,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 12.dp),
+            .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ODText(
-            text = status.emoji ?: "",
-            fontSize = 24.sp
+            text = status.emoji.default(),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.width(32.dp),
+            textAlign = TextAlign.Center,
         )
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(4.dp))
         Column {
-            ODText(
-                text = "점을 찍었어요",
-                fontSize = 16.sp
-            )
             status.sentAt?.let {
                 ODText(
                     text = it.toRelativeTime(),
-                    fontSize = 12.sp,
-                    color = androidx.compose.ui.graphics.Color.Gray
+                    style = MaterialTheme.typography.bodyLarge,
                 )
             }
         }
