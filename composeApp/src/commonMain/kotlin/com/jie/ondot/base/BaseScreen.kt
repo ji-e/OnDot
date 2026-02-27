@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,6 +25,7 @@ import io.github.alexzhirkevich.compottie.Compottie
 import io.github.alexzhirkevich.compottie.LottieCompositionSpec
 import io.github.alexzhirkevich.compottie.rememberLottieComposition
 import io.github.alexzhirkevich.compottie.rememberLottiePainter
+import kotlinx.coroutines.launch
 import ondot.composeapp.generated.resources.Res
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
@@ -45,6 +47,7 @@ fun <S : UiState> BaseScreen(
     val uiState by viewModel.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val focusManager = LocalFocusManager.current
+    val scope = rememberCoroutineScope()
     var isShowLoading by remember { mutableStateOf(false) }
 
     // SideEffect 처리 통합
@@ -56,17 +59,21 @@ fun <S : UiState> BaseScreen(
             }
 
             is BaseUiSideEffect.ShowSnackbar -> {
-                snackbarHostState.showSnackbar(message = sideEffect.message)
+                scope.launch {
+                    snackbarHostState.showSnackbar(message = sideEffect.message)
+                }
                 if (sideEffect.triggerBack) onBack?.invoke()
             }
 
             is BaseUiSideEffect.ShowSnackbarWithAction -> {
-                val result = snackbarHostState.showSnackbar(
-                    message = sideEffect.message,
-                    actionLabel = sideEffect.actionLabel
-                )
-                if (result == SnackbarResult.ActionPerformed) {
-                    sideEffect.onAction()
+                scope.launch {
+                    val result = snackbarHostState.showSnackbar(
+                        message = sideEffect.message,
+                        actionLabel = sideEffect.actionLabel
+                    )
+                    if (result == SnackbarResult.ActionPerformed) {
+                        sideEffect.onAction()
+                    }
                 }
             }
 

@@ -67,13 +67,14 @@ abstract class BaseViewModel<S : UiState> : ViewModel(), ContainerHost<S> {
         viewModelScope.launch {
             if (shouldHideKeyboard) hideKeyboard()
             showLoading(true)
-            runCatching {
+            try {
                 block()
-            }.onFailure { t ->
+            } catch (t: Throwable) {
                 if (onError != null) onError(t)
                 else showSnackbar("오류가 발생했습니다. 잠시 후 다시 시도해주세요.")
+            } finally {
+                showLoading(false)
             }
-            showLoading(false)
         }
     }
 

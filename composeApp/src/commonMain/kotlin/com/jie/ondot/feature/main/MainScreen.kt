@@ -18,6 +18,7 @@ import androidx.navigation.NavController
 import com.jie.ondot.component.bottomNav.BottomNavItem
 import com.jie.ondot.component.bottomNav.BottomNavigation
 import com.jie.ondot.feature.home.HomeScreen
+import com.jie.ondot.feature.trace.TraceScreen
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -40,13 +41,14 @@ fun MainScreen(
                     BottomNavItem.Home -> {
                         HomeScreen(
                             navController = navController,
-                            myUid = myUid,
                             onShowBottomBar = { isBottomBarVisible = it }
                         )
                     }
 
                     BottomNavItem.Trace -> {
-                        // TODO: TraceScreen 구현 예정
+                        TraceScreen(
+                            navController = navController,
+                        )
                     }
 
                     BottomNavItem.Us -> {
