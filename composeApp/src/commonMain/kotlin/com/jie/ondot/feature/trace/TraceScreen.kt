@@ -6,11 +6,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -23,15 +27,18 @@ import com.jie.ondot.feature.trace.component.TraceHeader
 import com.jie.ondot.feature.trace.component.TraceLazyColumn
 import com.jie.ondot.model.Status
 import com.jie.ondot.theme.OnDotTheme
+import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 @Composable
 fun TraceScreen(
@@ -61,6 +68,31 @@ fun TraceScreenContent(
     var currentMonth by remember(initialMonth) {
         mutableStateOf(initialMonth)
     }
+    var selectedDate by remember {
+        mutableStateOf(Clock.System.todayIn(TimeZone.currentSystemDefault()))
+    }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    var isProgrammaticScrolling by remember { mutableStateOf(false) }
+
+    LaunchedEffect(listState, uiState.historyList) {
+        snapshotFlow { listState.firstVisibleItemIndex }
+            .collect { index ->
+                if (!isProgrammaticScrolling && index in uiState.historyList.indices) {
+                    uiState.historyList[index].sentAt?.let { timestamp ->
+                        val date = Instant.fromEpochMilliseconds(timestamp)
+                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                            .date
+                        if (selectedDate != date) {
+                            selectedDate = date
+                            if (currentMonth.month != date.month || currentMonth.year != date.year) {
+                                currentMonth = LocalDate(date.year, date.month, 1)
+                            }
+                        }
+                    }
+                }
+            }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         ODTopBar(
@@ -85,12 +117,33 @@ fun TraceScreenContent(
 
         Calendar(
             currentMonth = currentMonth,
-            historyList = uiState.historyList
+            historyList = uiState.historyList,
+            selectedDate = selectedDate,
+            onDateSelected = { date ->
+                selectedDate = date
+                val index = uiState.historyList.indexOfFirst { status ->
+                    status.sentAt?.let { timestamp ->
+                        Instant.fromEpochMilliseconds(timestamp)
+                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                            .date == date
+                    } ?: false
+                }
+                if (index != -1) {
+                    scope.launch {
+                        isProgrammaticScrolling = true
+                        listState.animateScrollToItem(index)
+                        isProgrammaticScrolling = false
+                    }
+                }
+            }
         )
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        TraceLazyColumn(historyList = uiState.historyList)
+        TraceLazyColumn(
+            historyList = uiState.historyList,
+            listState = listState
+        )
     }
 }
 
