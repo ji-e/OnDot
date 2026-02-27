@@ -32,8 +32,14 @@ import com.jie.ondot.feature.home.component.FamilyMemberList
 import com.jie.ondot.feature.home.component.SendOnDot
 import com.jie.ondot.feature.invite.InviteSideEffect
 import kotlinx.coroutines.delay
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
+import kotlinx.datetime.number
+import kotlinx.datetime.toLocalDateTime
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 @Composable
 fun HomeScreen(
@@ -139,13 +145,31 @@ fun HomeScreen(
 }
 
 fun Long.toRelativeTime(): String {
-    val diff = Clock.System.now()
-        .toEpochMilliseconds() - this
-    val minutes = diff / 60000
+    val now = Clock.System.now()
+    val instant = Instant.fromEpochMilliseconds(this)
+    val zone = TimeZone.currentSystemDefault()
+    val nowLocalDateTime = now.toLocalDateTime(zone)
+    val targetLocalDateTime = instant.toLocalDateTime(zone)
+    
+    val today = nowLocalDateTime.date
+    val targetDate = targetLocalDateTime.date
+    val time = "${targetLocalDateTime.hour.toString().padStart(2, '0')}:${targetLocalDateTime.minute.toString().padStart(2, '0')}"
+
     return when {
-        minutes < 1 -> "방금 전"
-        minutes < 60 -> "${minutes}분 전"
-        minutes < 1440 -> "${minutes / 60}시간 전"
-        else -> "${minutes / 1440}일 전"
+        today == targetDate -> {
+            val diff = now.toEpochMilliseconds() - this
+            val minutes = diff / 60000
+            when {
+                minutes < 1 -> "방금 전"
+                minutes < 60 -> "${minutes}분 전"
+                else -> "${minutes / 60}시간 전"
+            }
+        }
+        today.minus(1, DateTimeUnit.DAY) == targetDate -> "어제 $time"
+        else -> {
+            val yearStr = if (today.year != targetDate.year) "${targetDate.year}년 " else ""
+            val monthDay = "${targetDate.month.number}월 ${targetDate.day}일"
+            "$yearStr$monthDay $time"
+        }
     }
 }
