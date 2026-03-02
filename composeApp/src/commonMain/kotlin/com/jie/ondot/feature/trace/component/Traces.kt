@@ -1,5 +1,6 @@
 package com.jie.ondot.feature.trace.component
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -23,17 +24,19 @@ import androidx.compose.ui.unit.dp
 import com.jie.ondot.component.ODText
 import com.jie.ondot.feature.home.toRelativeTime
 import com.jie.ondot.model.Status
+import com.jie.ondot.theme.ColorGray
 import com.jie.ondot.utils.default
 
 @Composable
 fun TraceLazyColumn(
+    name: String,
     historyList: List<Status>,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         ODText(
-            text = "나의 흔적",
+            text = "${name}의 흔적",
             modifier = Modifier.padding(horizontal = 32.dp),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
@@ -41,13 +44,26 @@ fun TraceLazyColumn(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            state = listState,
-            contentPadding = PaddingValues(horizontal = 32.dp)
-        ) {
-            items(historyList) { status ->
-                TraceItem(status = status)
+        if (historyList.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                ODText(
+                    text = "흔적이 없어요",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = ColorGray.Gray_500
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                state = listState,
+                contentPadding = PaddingValues(start = 32.dp, end = 32.dp, bottom = 32.dp)
+            ) {
+                items(historyList) { status ->
+                    TraceItem(status = status)
+                }
             }
         }
     }
