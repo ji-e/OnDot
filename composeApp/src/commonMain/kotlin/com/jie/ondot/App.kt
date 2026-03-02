@@ -9,6 +9,7 @@ import androidx.navigation.navArgument
 import com.jie.ondot.feature.auth.AuthScreen
 import com.jie.ondot.feature.main.MainScreen
 import com.jie.ondot.feature.invite.InviteScreen
+import com.jie.ondot.feature.us.detail.UsDetailScreen
 import com.jie.ondot.theme.OnDotTheme
 
 @Composable
@@ -35,6 +36,12 @@ fun App() {
                     navController = navController,
                     myUid = myUid
                 )
+            }
+            composable(
+                route = "us/detail/{uid}",
+                arguments = listOf(navArgument("uid") { type = NavType.StringType })
+            ) {
+                UsDetailScreen(navController = navController)
             }
         }
     }
