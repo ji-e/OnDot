@@ -17,7 +17,7 @@ class StatusRepositoryImpl(
 
     private val db = FirebaseFirestore.getInstance()
 
-    override suspend fun sendStatus(emoji: String): Result<Unit> {
+    override suspend fun sendStatus(emoji: Emoji): Result<Unit> {
         val uid = authRepository.getCurrentUid()
             ?: return Result.failure(Exception("로그인 필요"))
 
@@ -25,7 +25,8 @@ class StatusRepositoryImpl(
             val sentAt = System.currentTimeMillis()
             val statusData = mapOf(
                 "uid" to uid,
-                "emoji" to emoji,
+                "emoji" to emoji.emoji,
+                "emojiLabel" to emoji.label,
                 "sentAt" to sentAt,
                 "seenAt" to null
             )
@@ -49,7 +50,8 @@ class StatusRepositoryImpl(
 
             batch.set(
                 historyRef, mapOf(
-                    "emoji" to emoji,
+                    "emoji" to emoji.emoji,
+                    "emojiLabel" to emoji.label,
                     "sentAt" to sentAt
                 )
             )
@@ -78,6 +80,7 @@ class StatusRepositoryImpl(
                         Status(
                             uid = it.getString("uid") ?: "",
                             emoji = it.getString("emoji") ?: "alive",
+                            emojiLabel = it.getString("emojiLabel"),
                             sentAt = it.getLong("sentAt") ?: 0L,
                             seenAt = it.getLong("seenAt")
                         )
@@ -105,6 +108,7 @@ class StatusRepositoryImpl(
                     Status(
                         uid = uid,
                         emoji = it.getString("emoji"),
+                        emojiLabel = it.getString("emojiLabel"),
                         sentAt = it.getLong("sentAt")
                     )
                 } ?: emptyList()
@@ -127,6 +131,7 @@ class StatusRepositoryImpl(
                     Status(
                         uid = uid,
                         emoji = it.getString("emoji"),
+                        emojiLabel = it.getString("emojiLabel"),
                         sentAt = it.getLong("sentAt")
                     )
                 } ?: emptyList()
