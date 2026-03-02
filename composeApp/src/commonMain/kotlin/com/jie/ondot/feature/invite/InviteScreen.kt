@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,7 +25,7 @@ import com.jie.ondot.theme.noRippleClickable
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun PairScreen(
+fun InviteScreen(
     navController: NavController,
     viewModel: InviteViewModel = koinViewModel(),
 ) {
@@ -54,6 +55,7 @@ fun PairScreen(
                     .weight(1f)
                     .padding(horizontal = 32.dp)
                     .verticalScroll(rememberScrollState())
+                    .imePadding(),
             ) {
                 Spacer(Modifier.height(100.dp))
 

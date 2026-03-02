@@ -8,7 +8,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.jie.ondot.feature.auth.AuthScreen
 import com.jie.ondot.feature.main.MainScreen
-import com.jie.ondot.feature.invite.PairScreen
+import com.jie.ondot.feature.invite.InviteScreen
 import com.jie.ondot.theme.OnDotTheme
 
 @Composable
@@ -24,7 +24,7 @@ fun App() {
                 AuthScreen(navController = navController)
             }
             composable("pair") {
-                PairScreen(navController = navController)
+                InviteScreen(navController = navController)
             }
             composable(
                 route = "main/{myUid}",

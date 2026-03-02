@@ -125,17 +125,19 @@ class FamilyRepositoryImpl(
 
     override fun observeMembersStatus(
         memberUids: List<String>,
+        includeMe: Boolean,
     ): Flow<List<FamilyMember>> = callbackFlow {
         val myUid = authRepository.getCurrentUid()
-        val others = memberUids.filter { it != myUid }
-        if (others.isEmpty()) {
+        val targets = if (includeMe) memberUids else memberUids.filter { it != myUid }
+        
+        if (targets.isEmpty()) {
             trySend(emptyList()); close(); return@callbackFlow
         }
 
         val membersMap = mutableMapOf<String, FamilyMember>()
         val listeners = mutableListOf<ListenerRegistration>()
 
-        others.forEach { uid ->
+        targets.forEach { uid ->
             val statusListener = db.collection("users").document(uid)
                 .collection("status").document("latest")
                 .addSnapshotListener { snap, _ ->
@@ -149,17 +151,17 @@ class FamilyRepositoryImpl(
                             )
                         }
                     )
-                    trySend(membersMap.values.toList())
+                    trySend(targets.mapNotNull { membersMap[it] })
                 }
 
             val userListener = db.collection("users").document(uid)
                 .addSnapshotListener { snap, _ ->
                     val current = membersMap[uid] ?: FamilyMember(uid = uid)
                     membersMap[uid] = current.copy(
-                        name = snap?.getString("name") ?: "가족",
+                        name = snap?.getString("name") ?: if (uid == myUid) "나" else "가족",
                         lastSeen = snap?.getLong("lastSeen") ?: 0L
                     )
-                    trySend(membersMap.values.toList())
+                    trySend(targets.mapNotNull { membersMap[it] })
                 }
 
             listeners.add(statusListener)
