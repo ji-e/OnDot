@@ -94,7 +94,10 @@ fun TraceScreenContent(
             }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .padding(bottom = 80.dp)
+    ) {
         ODTopBar(
             title = TopBarItem.Title(""),
             readingItem = null,
