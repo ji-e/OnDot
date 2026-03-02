@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.jie.ondot.base.BackHandlerWrapper
 import com.jie.ondot.base.BaseScreen
 import com.jie.ondot.component.topbar.ODTopBar
 import com.jie.ondot.component.topbar.TopBarItem
@@ -59,6 +60,10 @@ fun HomeScreen(
 
     LaunchedEffect(Unit){
 
+    }
+
+    BackHandlerWrapper(enabled = isEmojiSelectListVisible) {
+        isEmojiSelectListVisible = false
     }
 
     BaseScreen(

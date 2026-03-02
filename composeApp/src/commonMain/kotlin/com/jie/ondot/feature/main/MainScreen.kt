@@ -19,6 +19,7 @@ import com.jie.ondot.component.bottomNav.BottomNavItem
 import com.jie.ondot.component.bottomNav.BottomNavigation
 import com.jie.ondot.feature.home.HomeScreen
 import com.jie.ondot.feature.trace.TraceScreen
+import com.jie.ondot.feature.us.UsScreen
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -52,7 +53,10 @@ fun MainScreen(
                     }
 
                     BottomNavItem.Us -> {
-                        // TODO: UsScreen 구현 예정
+                        UsScreen(
+                            navController = navController,
+                            onShowBottomBar = { isBottomBarVisible = it }
+                        )
                     }
 
                     BottomNavItem.More -> {

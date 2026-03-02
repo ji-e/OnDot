@@ -195,7 +195,7 @@ fun ODIconButton(
             painter = painterResource(iconRes),
             modifier = modifier.size(24.dp),
             contentDescription = contentDescription,
-            tint = tint
+            tint = if(enabled) tint else ColorGray.Gray_400
         )
     }
 
