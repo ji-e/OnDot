@@ -15,7 +15,11 @@ interface FamilyRepository {
     fun observeMyFamily(): Flow<Family?>
 
     // 가족 전체 멤버 상태 구독
-    fun observeMembersStatus(memberUids: List<String>): Flow<List<FamilyMember>>
+    // includeMe: true이면 나를 포함한 모든 멤버 정보를, false이면 나를 제외한 다른 멤버들의 정보만 가져옴
+    fun observeMembersStatus(
+        memberUids: List<String>,
+        includeMe: Boolean = false,
+    ): Flow<List<FamilyMember>>
 
     // family 나가기
     suspend fun leaveFamily(): Result<Unit>
