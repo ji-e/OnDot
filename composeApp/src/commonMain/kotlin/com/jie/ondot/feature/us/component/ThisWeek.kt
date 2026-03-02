@@ -37,21 +37,24 @@ fun ThisWeek(
     totalFamilyCount: Int,
     weeklyAttendance: List<DayAttendance>,
 ) {
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(ColorBackground.Background_600)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+    Column(
+        modifier = modifier.fillMaxWidth()
     ) {
-        weeklyAttendance.forEach { attendance ->
-            DayAttendanceItem(
-                attendance = attendance,
-                totalFamilyCount = totalFamilyCount
-            )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(ColorBackground.Background_600)
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            weeklyAttendance.forEach { attendance ->
+                DayAttendanceItem(
+                    attendance = attendance,
+                    totalFamilyCount = totalFamilyCount
+                )
+            }
         }
     }
 }
@@ -61,20 +64,19 @@ private fun DayAttendanceItem(
     attendance: DayAttendance,
     totalFamilyCount: Int,
 ) {
-    val isToday = attendance.dayOfWeek == "오늘"
+    val isToday = remember(attendance.dayOfWeek) { attendance.dayOfWeek == "오늘" }
 
-    val itemState = remember(attendance, totalFamilyCount) {
+    val attendanceInfo = remember(attendance.count, totalFamilyCount) {
         val count = attendance.count
         val hasNoAttendance = count == 0
-        val isFull = count >= totalFamilyCount && totalFamilyCount > 0
-        val progress = (count.toFloat() / totalFamilyCount.coerceAtLeast(1)).coerceAtMost(1f)
-        val dotSize = (8f + (progress * 12f)).dp
+        val isFullAttendance = totalFamilyCount in 1..count
 
-        object {
-            val hasNoAttendance = hasNoAttendance
-            val isFullAttendance = isFull
-            val dotSize = dotSize
-        }
+        val minDotSize = 8f
+        val maxDotSize = 20f
+        val progress = (count.toFloat() / totalFamilyCount.coerceAtLeast(1)).coerceAtMost(1f)
+        val dotSize = (minDotSize + (progress * (maxDotSize - minDotSize))).dp
+
+        AttendanceInfo(hasNoAttendance, isFullAttendance, dotSize)
     }
 
     Column(
@@ -97,24 +99,24 @@ private fun DayAttendanceItem(
             modifier = Modifier.size(28.dp),
             contentAlignment = Alignment.Center
         ) {
-            if (itemState.hasNoAttendance) {
+            if (attendanceInfo.hasNoAttendance) {
                 Box(
                     modifier = Modifier
                         .size(6.dp)
                         .background(ColorGray.Gray_400, CircleShape)
                 )
             } else {
-                if (itemState.isFullAttendance) {
+                if (attendanceInfo.isFullAttendance) {
                     Box(
                         modifier = Modifier
-                            .size(itemState.dotSize + 6.dp)
+                            .size(attendanceInfo.dotSize + 6.dp)
                             .background(ColorPrimary.Primary_700.copy(alpha = 0.24f), CircleShape)
                     )
                 }
 
                 Box(
                     modifier = Modifier
-                        .size(itemState.dotSize)
+                        .size(attendanceInfo.dotSize)
                         .background(ColorPrimary.Primary_700, CircleShape)
                 )
             }
@@ -122,11 +124,17 @@ private fun DayAttendanceItem(
 
         ODText(
             text = attendance.count.toString(),
-            color = if (itemState.hasNoAttendance) ColorGray.Gray_400 else ColorGray.Gray_700,
+            color = if (attendanceInfo.hasNoAttendance) ColorGray.Gray_400 else ColorGray.Gray_700,
             style = MaterialTheme.typography.labelSmall
         )
     }
 }
+
+private data class AttendanceInfo(
+    val hasNoAttendance: Boolean,
+    val isFullAttendance: Boolean,
+    val dotSize: androidx.compose.ui.unit.Dp,
+)
 
 @Preview
 @Composable
