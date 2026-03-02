@@ -54,7 +54,8 @@ fun MainScreen(
 
                     BottomNavItem.Us -> {
                         UsScreen(
-                            navController = navController
+                            navController = navController,
+                            onShowBottomBar = { isBottomBarVisible = it }
                         )
                     }
 
