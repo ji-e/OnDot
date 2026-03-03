@@ -3,6 +3,7 @@ package com.jie.ondot
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -10,6 +11,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
 import com.google.firebase.messaging.FirebaseMessaging
 import com.jie.ondot.repository.StatusRepository
@@ -24,6 +28,7 @@ import org.koin.dsl.module
 class MainActivity : ComponentActivity() {
 
     private val statusRepository: StatusRepository by inject()
+    private var senderUid by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,8 +53,10 @@ class MainActivity : ComponentActivity() {
             )
         )
 
+        handleIntent(intent)
+
         setContent {
-            App()
+            App(initialSenderUid = senderUid)
         }
 
         // 앱 시작 시 FCM 토큰 저장 (변경된 경우에만)
@@ -64,6 +71,15 @@ class MainActivity : ComponentActivity() {
             getSystemService(NotificationManager::class.java)
                 .createNotificationChannel(channel)
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        senderUid = intent?.getStringExtra("senderUid")
     }
 
     private fun checkAndSaveFcmToken() {

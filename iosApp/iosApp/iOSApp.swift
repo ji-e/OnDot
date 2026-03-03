@@ -12,7 +12,7 @@ struct iOSApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(senderUid: delegate.notificationManager.selectedSenderUid)
         }
     }
 }
