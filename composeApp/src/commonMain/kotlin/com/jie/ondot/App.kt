@@ -11,6 +11,7 @@ import com.jie.ondot.feature.auth.AuthScreen
 import com.jie.ondot.feature.main.MainScreen
 import com.jie.ondot.feature.invite.InviteScreen
 import com.jie.ondot.feature.us.detail.UsDetailScreen
+import com.jie.ondot.feature.us.setting.UsSettingScreen
 import com.jie.ondot.theme.OnDotTheme
 
 @Composable
@@ -49,6 +50,12 @@ fun App(initialSenderUid: String? = null) {
                 arguments = listOf(navArgument("uid") { type = NavType.StringType })
             ) {
                 UsDetailScreen(navController = navController)
+            }
+            composable(
+                route = "us/setting/{uid}",
+                arguments = listOf(navArgument("uid") { type = NavType.StringType })
+            ) {
+                UsSettingScreen(navController = navController)
             }
         }
     }

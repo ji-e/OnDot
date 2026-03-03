@@ -20,7 +20,7 @@ actual val platformModule = module {
     }
 
     single<FamilyRepository> {
-        FamilyRepositoryImpl(get())
+        FamilyRepositoryImpl(get(), get())
     }
 
     single<UserRepository> {
