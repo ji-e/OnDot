@@ -4,7 +4,13 @@ import FirebaseAuth
 import FirebaseMessaging
 import FirebaseFirestore
 
+class NotificationManager: ObservableObject {
+    @Published var selectedSenderUid: String? = nil
+}
+
 class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNotificationCenterDelegate {
+    
+    var notificationManager = NotificationManager()
 
     func application(
         _ application: UIApplication,
@@ -62,8 +68,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
         guard let token = fcmToken else { return }
         print("✅ FCM Token: \(token)")
 
-        // KMP StatusRepository로 토큰 저장
-        // 추후 Koin으로 주입된 repository 통해 저장
         Task {
             await saveFcmTokenToFirestore(token: token)
         }
@@ -84,5 +88,18 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
         completionHandler([.banner, .sound, .badge])
+    }
+    
+    // 알림 클릭 시 호출
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let userInfo = response.notification.request.content.userInfo
+        if let senderUid = userInfo["senderUid"] as? String {
+            notificationManager.selectedSenderUid = senderUid
+        }
+        completionHandler()
     }
 }

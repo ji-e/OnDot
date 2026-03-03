@@ -42,7 +42,6 @@ fun FamilyMemberList(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         items(
             items = familyMemberList,
@@ -92,7 +91,7 @@ private fun FamilyMemberItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 32.dp),
+            .padding(horizontal = 32.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
