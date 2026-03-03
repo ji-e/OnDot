@@ -12,6 +12,7 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSDate
 import platform.Foundation.NSNull
@@ -24,6 +25,7 @@ import kotlin.coroutines.resumeWithException
 @OptIn(ExperimentalForeignApi::class)
 class FamilyRepositoryImpl(
     private val authRepository: AuthRepository,
+    private val userRepository: UserRepository,
 ) : BaseRepository(), FamilyRepository {
 
     private val db by lazy { FIRFirestore.firestore() }
@@ -177,7 +179,7 @@ class FamilyRepositoryImpl(
         memberUids: List<String>,
         includeMe: Boolean,
     ): Flow<List<FamilyMember>> = callbackFlow {
-        val myUid = authRepository.getCurrentUid()
+        val myUid = authRepository.getCurrentUid() ?: ""
         val targets = if (includeMe) memberUids else memberUids.filter { it != myUid }
         
         if (targets.isEmpty()) {
@@ -185,7 +187,23 @@ class FamilyRepositoryImpl(
         }
 
         val membersMap = mutableMapOf<String, FamilyMember>()
+        val baseNamesMap = mutableMapOf<String, String>()
+        val nicknamesMap = mutableMapOf<String, String>()
         val listeners = mutableListOf<FIRListenerRegistrationProtocol>()
+
+        val nicknameJob = launch {
+            userRepository.observeNicknames(myUid).collect { nicknames ->
+                nicknamesMap.clear()
+                nicknamesMap.putAll(nicknames)
+                targets.forEach { uid ->
+                    val baseName = baseNamesMap[uid] ?: if (uid == myUid) "나" else "가족"
+                    val nickname = nicknamesMap[uid]
+                    val finalName = if (!nickname.isNullOrBlank()) nickname else baseName
+                    membersMap[uid] = (membersMap[uid] ?: FamilyMember(uid = uid)).copy(name = finalName)
+                }
+                trySend(targets.mapNotNull { membersMap[it] })
+            }
+        }
 
         targets.forEach { uid ->
             val statusListener = db.collectionWithPath("users")
@@ -209,9 +227,15 @@ class FamilyRepositoryImpl(
             val userListener = db.collectionWithPath("users")
                 .documentWithPath(uid)
                 .addSnapshotListener { snap, _ ->
+                    val baseName = snap?.data()?.get("name") as? String ?: if (uid == myUid) "나" else "가족"
+                    baseNamesMap[uid] = baseName
+                    
+                    val nickname = nicknamesMap[uid]
+                    val finalName = if (!nickname.isNullOrBlank()) nickname else baseName
+                    
                     val current = membersMap[uid] ?: FamilyMember(uid = uid)
                     membersMap[uid] = current.copy(
-                        name = snap?.data()?.get("name") as? String ?: if (uid == myUid) "나" else "가족",
+                        name = finalName,
                         lastSeen = (snap?.data()?.get("lastSeen") as? NSNumber)?.longValue.default()
                     )
                     trySend(targets.mapNotNull { membersMap[it] })
@@ -221,7 +245,10 @@ class FamilyRepositoryImpl(
             (userListener as? FIRListenerRegistrationProtocol)?.let { listeners.add(it) }
         }
 
-        awaitClose { listeners.forEach { it.remove() } }
+        awaitClose { 
+            listeners.forEach { it.remove() } 
+            nicknameJob.cancel()
+        }
     }
 
     override suspend fun leaveFamily(): Result<Unit> = safeSuspendCall("leaveFamily") {

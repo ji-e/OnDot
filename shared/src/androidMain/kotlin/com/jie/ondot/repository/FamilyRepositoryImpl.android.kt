@@ -11,11 +11,13 @@ import com.jie.ondot.utils.default
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.util.UUID
 
 class FamilyRepositoryImpl(
     private val authRepository: AuthRepository,
+    private val userRepository: UserRepository,
 ) : BaseRepository(), FamilyRepository {
 
     private val db = FirebaseFirestore.getInstance()
@@ -127,7 +129,7 @@ class FamilyRepositoryImpl(
         memberUids: List<String>,
         includeMe: Boolean,
     ): Flow<List<FamilyMember>> = callbackFlow {
-        val myUid = authRepository.getCurrentUid()
+        val myUid = authRepository.getCurrentUid() ?: ""
         val targets = if (includeMe) memberUids else memberUids.filter { it != myUid }
         
         if (targets.isEmpty()) {
@@ -135,7 +137,23 @@ class FamilyRepositoryImpl(
         }
 
         val membersMap = mutableMapOf<String, FamilyMember>()
+        val baseNamesMap = mutableMapOf<String, String>()
+        val nicknamesMap = mutableMapOf<String, String>()
         val listeners = mutableListOf<ListenerRegistration>()
+
+        val nicknameJob = launch {
+            userRepository.observeNicknames(myUid).collect { nicknames ->
+                nicknamesMap.clear()
+                nicknamesMap.putAll(nicknames)
+                targets.forEach { uid ->
+                    val baseName = baseNamesMap[uid] ?: if (uid == myUid) "나" else "가족"
+                    val nickname = nicknamesMap[uid]
+                    val finalName = if (!nickname.isNullOrBlank()) nickname else baseName
+                    membersMap[uid] = (membersMap[uid] ?: FamilyMember(uid = uid)).copy(name = finalName)
+                }
+                trySend(targets.mapNotNull { membersMap[it] })
+            }
+        }
 
         targets.forEach { uid ->
             val statusListener = db.collection("users").document(uid)
@@ -156,9 +174,15 @@ class FamilyRepositoryImpl(
 
             val userListener = db.collection("users").document(uid)
                 .addSnapshotListener { snap, _ ->
+                    val baseName = snap?.getString("name") ?: if (uid == myUid) "나" else "가족"
+                    baseNamesMap[uid] = baseName
+                    
+                    val nickname = nicknamesMap[uid]
+                    val finalName = if (!nickname.isNullOrBlank()) nickname else baseName
+                    
                     val current = membersMap[uid] ?: FamilyMember(uid = uid)
                     membersMap[uid] = current.copy(
-                        name = snap?.getString("name") ?: if (uid == myUid) "나" else "가족",
+                        name = finalName,
                         lastSeen = snap?.getLong("lastSeen") ?: 0L
                     )
                     trySend(targets.mapNotNull { membersMap[it] })
@@ -168,7 +192,10 @@ class FamilyRepositoryImpl(
             listeners.add(userListener)
         }
 
-        awaitClose { listeners.forEach { it.remove() } }
+        awaitClose { 
+            listeners.forEach { it.remove() }
+            nicknameJob.cancel()
+        }
     }
 
     override suspend fun leaveFamily(): Result<Unit> = safeSuspendCall("leaveFamily") {
