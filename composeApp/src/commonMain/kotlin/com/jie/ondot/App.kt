@@ -1,6 +1,7 @@
 package com.jie.ondot
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,9 +14,15 @@ import com.jie.ondot.feature.us.detail.UsDetailScreen
 import com.jie.ondot.theme.OnDotTheme
 
 @Composable
-fun App() {
+fun App(initialSenderUid: String? = null) {
     OnDotTheme {
         val navController = rememberNavController()
+
+        LaunchedEffect(initialSenderUid) {
+            initialSenderUid?.let { uid ->
+                navController.navigate("us/detail/$uid")
+            }
+        }
 
         NavHost(
             navController = navController,

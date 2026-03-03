@@ -144,6 +144,7 @@ fun TraceScreenContent(
         Spacer(modifier = Modifier.height(20.dp))
 
         TraceLazyColumn(
+            name = "나",
             historyList = uiState.historyList,
             listState = listState
         )

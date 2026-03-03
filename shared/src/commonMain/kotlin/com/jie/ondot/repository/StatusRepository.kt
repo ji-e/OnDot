@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface StatusRepository {
     // 내 상태 전송
-    suspend fun sendStatus(emoji: String): Result<Unit>
+    suspend fun sendStatus(emoji: Emoji): Result<Unit>
 
     // 상대방 최신 상태 구독 (실시간)
     fun observePartnerStatus(partnerUid: String): Flow<Status?>
