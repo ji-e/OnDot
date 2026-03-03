@@ -6,6 +6,7 @@ import com.jie.ondot.feature.invite.InviteViewModel
 import com.jie.ondot.feature.main.MainViewModel
 import com.jie.ondot.feature.trace.TraceViewModel
 import com.jie.ondot.feature.us.UsViewModel
+import com.jie.ondot.feature.us.detail.UsDetailViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -16,4 +17,5 @@ val appModule = module {
     viewModelOf(::HomeViewModel)
     viewModelOf(::TraceViewModel)
     viewModelOf(::UsViewModel)
+    viewModelOf(::UsDetailViewModel)
 }

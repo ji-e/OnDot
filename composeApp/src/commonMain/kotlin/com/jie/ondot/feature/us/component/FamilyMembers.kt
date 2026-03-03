@@ -1,5 +1,6 @@
 package com.jie.ondot.feature.us.component
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,16 +38,19 @@ import kotlin.time.Instant
 fun FamilyMemberList(
     familyMemberList: List<FamilyMember>,
     modifier: Modifier = Modifier,
+    onMemberClick: (String) -> Unit = {},
 ) {
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         items(
             items = familyMemberList,
             key = { it.uid }
         ) { member ->
-            FamilyMemberItem(member = member)
+            FamilyMemberItem(
+                member = member,
+                onClick = { onMemberClick(member.uid) }
+            )
         }
     }
 }
@@ -54,6 +58,7 @@ fun FamilyMemberList(
 @Composable
 private fun FamilyMemberItem(
     member: FamilyMember,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val displayInfo = remember(member) {
@@ -85,7 +90,8 @@ private fun FamilyMemberItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 32.dp),
+            .clickable(onClick = onClick)
+            .padding(horizontal = 32.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {

@@ -48,6 +48,7 @@ enum class StatusEmoji(val value: String, val emoji: String, val label: String) 
 data class Status(
     val uid: String = "",
     val emoji: String? = null,
+    val emojiLabel: String? = null,
     val sentAt: Long? = null,
     val seenAt: Long? = null,
 )

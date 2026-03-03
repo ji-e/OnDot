@@ -54,7 +54,9 @@ class UsViewModel(
                         combine(statusHistoryFlows) { histories -> histories.flatMap { it } },
                         familyMembersFlow
                     ) { allStatusHistory, familyMembers ->
-                        val sortedMembers = familyMembers.sortedByDescending { it.uid == myUid }
+                        val sortedMembers = familyMembers
+                            .map { if (it.uid == myUid) it.copy(name = "나") else it }
+                            .sortedByDescending { it.uid == myUid }
                         UsData(memberUids.size, allStatusHistory, sortedMembers)
                     }
                 }

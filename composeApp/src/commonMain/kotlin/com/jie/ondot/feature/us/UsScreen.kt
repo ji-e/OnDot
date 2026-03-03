@@ -62,7 +62,10 @@ fun UsScreen(
             uiState = uiState,
             onInvite = viewModel::createInvite,
             onCopy = onCopy,
-            onDismissInvite = viewModel::hideInviteCode
+            onDismissInvite = viewModel::hideInviteCode,
+            onMemberClick = { uid ->
+                navController.navigate("us/detail/$uid")
+            }
         )
     }
 }
@@ -73,6 +76,7 @@ fun UsScreenContent(
     onInvite: () -> Unit,
     onCopy: () -> Unit,
     onDismissInvite: () -> Unit,
+    onMemberClick: (String) -> Unit = {},
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -104,7 +108,8 @@ fun UsScreenContent(
                     modifier = Modifier
                         .weight(1f)
                         .padding(vertical = 20.dp),
-                    familyMemberList = uiState.familyMemberList
+                    familyMemberList = uiState.familyMemberList,
+                    onMemberClick = onMemberClick
                 )
 
                 Spacer(modifier = Modifier.padding(bottom = 32.dp))

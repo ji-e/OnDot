@@ -24,7 +24,7 @@ class StatusRepositoryImpl(
 
     private val db: FIRFirestore by lazy { FIRFirestore.firestore() }
 
-    override suspend fun sendStatus(emoji: String): Result<Unit> {
+    override suspend fun sendStatus(emoji: Emoji): Result<Unit> {
         val uid = authRepository.getCurrentUid()
             ?: return Result.failure(Exception("로그인 필요"))
 
@@ -32,7 +32,8 @@ class StatusRepositoryImpl(
             val sentAt = (NSDate().timeIntervalSince1970 * 1000).toLong()
             val statusData: Map<Any?, *> = mapOf(
                 "uid" to uid,
-                "emoji" to emoji,
+                "emoji" to emoji.emoji,
+                "emojiLabel" to emoji.label,
                 "sentAt" to sentAt,
                 "seenAt" to null
             )
@@ -55,7 +56,8 @@ class StatusRepositoryImpl(
 
             batch.setData(
                 mapOf(
-                    "emoji" to emoji,
+                    "emoji" to emoji.emoji,
+                    "emojiLabel" to emoji.label,
                     "sentAt" to sentAt
                 ) as Map<Any?, *>, forDocument = historyRef
             )
@@ -86,6 +88,7 @@ class StatusRepositoryImpl(
                         Status(
                             uid = it["uid"] as? String ?: "",
                             emoji = it["emoji"] as? String ?: "alive",
+                            emojiLabel = it["emojiLabel"] as? String,
                             sentAt = (it["sentAt"] as? NSNumber)?.longValue ?: 0L,
                             seenAt = (it["seenAt"] as? NSNumber)?.longValue
                         )
@@ -115,7 +118,8 @@ class StatusRepositoryImpl(
                     Status(
                         uid = uid,
                         emoji = d["emoji"] as? String ?: "alive",
-                        sentAt = d["sentAt"] as? Long ?: 0L
+                        emojiLabel = d["emojiLabel"] as? String,
+                        sentAt = (d["sentAt"] as? NSNumber)?.longValue ?: 0L
                     )
                 } ?: emptyList()
                 trySend(list)
@@ -138,7 +142,8 @@ class StatusRepositoryImpl(
                     Status(
                         uid = uid,
                         emoji = d["emoji"] as? String ?: "alive",
-                        sentAt = d["sentAt"] as? Long ?: 0L
+                        emojiLabel = d["emojiLabel"] as? String,
+                        sentAt = (d["sentAt"] as? NSNumber)?.longValue ?: 0L
                     )
                 } ?: emptyList()
                 trySend(list)
