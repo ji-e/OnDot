@@ -27,10 +27,10 @@ class HomeViewModel(
             state.copy(statusEmoji = emoji)
         }
 
-        sendStatus(emoji.emoji)
+        sendStatus(emoji)
     }
 
-    private fun sendStatus(emoji: String) {
+    private fun sendStatus(emoji: Emoji) {
         launchWithLoading {
             statusRepository.sendStatus(emoji).handleResult {
                 showSnackbar("전송되었습니다.")
