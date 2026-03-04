@@ -18,6 +18,7 @@ import androidx.navigation.NavController
 import com.jie.ondot.component.bottomNav.BottomNavItem
 import com.jie.ondot.component.bottomNav.BottomNavigation
 import com.jie.ondot.feature.home.HomeScreen
+import com.jie.ondot.feature.more.MoreScreen
 import com.jie.ondot.feature.trace.TraceScreen
 import com.jie.ondot.feature.us.UsScreen
 import org.koin.compose.viewmodel.koinViewModel
@@ -60,7 +61,9 @@ fun MainScreen(
                     }
 
                     BottomNavItem.More -> {
-                        // TODO: MoreScreen 구현 예정
+                        MoreScreen(
+                            navController = navController
+                        )
                     }
                 }
             }
