@@ -75,7 +75,11 @@ fun UsDetailScreen(
                 uiState = uiState,
                 onClickSendStatus = { isEmojiSelectListVisible = true },
                 onBack = { navController.popBackStack() },
-                onSetting = {} // todo 이름 변경
+                onSetting = {
+                    uiState.member?.uid?.let { uid ->
+                        navController.navigate("us/setting/$uid")
+                    }
+                }
             )
 
             // Dim Layer
