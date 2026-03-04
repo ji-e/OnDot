@@ -7,6 +7,7 @@ import com.jie.ondot.base.UiSideEffect
 data class UsSettingUiState(
     val name: TextFieldValue = TextFieldValue(),
     val initialName: String = "",
+    val originName: String = "",
 ) : BaseUiState {
     val isChanged: Boolean
         get() = name.text.isNotBlank() && name.text != initialName

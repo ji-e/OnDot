@@ -26,19 +26,19 @@ class UsSettingViewModel(
         if (myUid.isBlank() || targetUid.isBlank()) return
 
         launchWithLoading {
-            // 닉네임을 먼저 조회하고, 없으면 이름을 조회합니다.
             val nickname = userRepository.getNickname(myUid, targetUid).getOrNull()
-            
+            val originName = userRepository.getName(targetUid).getOrNull().default()
             val finalName = if (!nickname.isNullOrBlank()) {
                 nickname
             } else {
-                userRepository.getName(targetUid).getOrNull().default()
+                originName
             }
 
             reduceState {
                 it.copy(
                     name = TextFieldValue(finalName),
-                    initialName = finalName
+                    initialName = finalName,
+                    originName = originName,
                 )
             }
         }
