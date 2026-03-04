@@ -58,10 +58,6 @@ fun HomeScreen(
         }
     }
 
-    LaunchedEffect(Unit){
-
-    }
-
     BackHandlerWrapper(enabled = isEmojiSelectListVisible) {
         isEmojiSelectListVisible = false
     }
@@ -86,9 +82,6 @@ fun HomeScreen(
                 ODTopBar(
                     title = TopBarItem.Title(""),
                     readingItem = null
-//                        TopBarItem.ReadingItem().copy(
-//                        action = viewModel::leaveFamily
-//                    )
                 )
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     FamilyMemberList(
@@ -160,6 +153,17 @@ fun Long.toRelativeTime(): String {
     val targetDate = targetLocalDateTime.date
     val time = "${targetLocalDateTime.hour.toString().padStart(2, '0')}:${targetLocalDateTime.minute.toString().padStart(2, '0')}"
 
+    val dayOfWeek = when (targetDate.dayOfWeek.name.take(3)) {
+        "MON" -> "월"
+        "TUE" -> "화"
+        "WED" -> "수"
+        "THU" -> "목"
+        "FRI" -> "금"
+        "SAT" -> "토"
+        "SUN" -> "일"
+        else -> ""
+    }
+
     return when {
         today == targetDate -> {
             val diff = now.toEpochMilliseconds() - this
@@ -170,11 +174,11 @@ fun Long.toRelativeTime(): String {
                 else -> "${minutes / 60}시간 전"
             }
         }
-        today.minus(1, DateTimeUnit.DAY) == targetDate -> "어제 $time"
+        today.minus(1, DateTimeUnit.DAY) == targetDate -> "어제 ($dayOfWeek) $time"
         else -> {
             val yearStr = if (today.year != targetDate.year) "${targetDate.year}년 " else ""
             val monthDay = "${targetDate.month.number}월 ${targetDate.day}일"
-            "$yearStr$monthDay $time"
+            "$yearStr$monthDay ($dayOfWeek) $time"
         }
     }
 }
