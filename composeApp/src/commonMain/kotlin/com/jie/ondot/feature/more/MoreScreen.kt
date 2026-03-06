@@ -11,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.jie.ondot.base.BaseScreen
@@ -22,7 +21,6 @@ import com.jie.ondot.feature.more.component.MoreEnum
 import com.jie.ondot.feature.more.component.MoreHeaderMenu
 import com.jie.ondot.feature.more.component.MoreMenu
 import com.jie.ondot.theme.ColorPrimary
-import com.jie.ondot.theme.OnDotTheme
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -35,7 +33,7 @@ fun MoreScreen(
         onSideEffect = { sideEffect ->
             when (sideEffect) {
                 is MoreSideEffect.NavigateToSignIn -> {
-                    navController.navigate("signIn") {
+                    navController.navigate("auth") {
                         popUpTo(0) { inclusive = true }
                     }
                 }
@@ -43,6 +41,7 @@ fun MoreScreen(
         }
     ) { _ ->
         MoreContent(
+            onMemberManagementClick = { navController.navigate("more/memberManagement") },
             onLogoutClick = { viewModel.logout() },
             onLeaveFamilyClick = { viewModel.leaveFamily() }
         )
@@ -51,6 +50,7 @@ fun MoreScreen(
 
 @Composable
 private fun MoreContent(
+    onMemberManagementClick: () -> Unit,
     onLogoutClick: () -> Unit,
     onLeaveFamilyClick: () -> Unit,
 ) {
@@ -60,7 +60,7 @@ private fun MoreContent(
             .padding(bottom = 80.dp)
     ) {
         ODTopBar(
-            title = TopBarItem.Title(""),
+            title = TopBarItem.Title("더보기"),
             readingItem = null
         )
 
@@ -69,7 +69,12 @@ private fun MoreContent(
         MoreEnum.member.forEach {
             MoreMenu(
                 more = it,
-                onClick = {}
+                onClick = {
+                    when (it) {
+                        MoreEnum.MANAGEMENT_MEMBER -> onMemberManagementClick()
+                        else -> Unit
+                    }
+                }
             )
         }
 
@@ -115,17 +120,5 @@ private fun MoreContent(
 
         Spacer(modifier = Modifier.weight(1f))
 
-    }
-}
-
-
-@Preview
-@Composable
-private fun MoreScreenPreview() {
-    OnDotTheme {
-        MoreContent(
-            onLogoutClick = {},
-            onLeaveFamilyClick = {}
-        )
     }
 }
