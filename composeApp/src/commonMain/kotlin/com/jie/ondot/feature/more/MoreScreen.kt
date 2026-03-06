@@ -64,21 +64,21 @@ private fun MoreContent(
             readingItem = null
         )
 
-        MoreHeaderMenu(title = "구성원")
-
-        MoreEnum.member.forEach {
-            MoreMenu(
-                more = it,
-                onClick = {
-                    when (it) {
-                        MoreEnum.MANAGEMENT_MEMBER -> onMemberManagementClick()
-                        else -> Unit
-                    }
-                }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(32.dp))
+//        MoreHeaderMenu(title = "구성원")
+//
+//        MoreEnum.member.forEach {
+//            MoreMenu(
+//                more = it,
+//                onClick = {
+//                    when (it) {
+//                        MoreEnum.MANAGEMENT_MEMBER -> onMemberManagementClick()
+//                        else -> Unit
+//                    }
+//                }
+//            )
+//        }
+//
+//        Spacer(modifier = Modifier.height(32.dp))
 
         MoreHeaderMenu(title = "설정")
 

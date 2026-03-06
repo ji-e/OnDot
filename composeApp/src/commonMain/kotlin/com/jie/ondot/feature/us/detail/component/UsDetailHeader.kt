@@ -105,7 +105,7 @@ private fun EmptyStatus(isMe: Boolean) {
         )
         ODText(
             text = if (isMe) "오늘 하루는 어떠신가요?" else "온점을 보내볼까요?",
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
             fontFamily = gangwonFontFamily(),
         )
     }
