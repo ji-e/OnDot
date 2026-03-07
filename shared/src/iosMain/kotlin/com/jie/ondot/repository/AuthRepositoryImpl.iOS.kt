@@ -94,9 +94,17 @@ class AuthRepositoryImpl(
         }
     }
 
-    override suspend fun signOut() {
-        safeSuspendCall("signOut") {
-            auth.signOut(null)
+    override suspend fun signOut(): Result<Unit> = safeSuspendCall("signOut") {
+        auth.signOut(null)
+    }
+
+    override suspend fun deleteAccount(): Result<Unit> = safeCallbackCall("deleteAccount") { cont ->
+        auth.currentUser()?.deleteWithCompletion { error ->
+            if (error != null) {
+                if (cont.isActive) cont.resumeWithException(Exception(error.localizedDescription))
+            } else {
+                if (cont.isActive) cont.resume(Unit)
+            }
         }
     }
 

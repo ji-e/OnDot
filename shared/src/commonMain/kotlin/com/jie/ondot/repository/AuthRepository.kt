@@ -12,7 +12,9 @@ interface AuthRepository {
     // 2단계: 코드 입력 → 로그인 완료
     suspend fun verifyCode(verificationId: String, code: String): Result<Unit>
 
-    suspend fun signOut()
+    suspend fun signOut(): Result<Unit>
+
+    suspend fun deleteAccount(): Result<Unit>
 
     fun getCurrentUid(): String?
 }
