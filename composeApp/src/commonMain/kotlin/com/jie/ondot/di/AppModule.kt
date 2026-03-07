@@ -5,6 +5,8 @@ import com.jie.ondot.feature.home.HomeViewModel
 import com.jie.ondot.feature.invite.InviteViewModel
 import com.jie.ondot.feature.main.MainViewModel
 import com.jie.ondot.feature.more.MoreViewModel
+import com.jie.ondot.feature.more.accountSetting.AccountSettingViewModel
+import com.jie.ondot.feature.more.memberManagement.MemberManagementViewModel
 import com.jie.ondot.feature.trace.TraceViewModel
 import com.jie.ondot.feature.us.UsViewModel
 import com.jie.ondot.feature.us.detail.UsDetailViewModel
@@ -22,4 +24,6 @@ val appModule = module {
     viewModelOf(::UsDetailViewModel)
     viewModelOf(::UsSettingViewModel)
     viewModelOf(::MoreViewModel)
+    viewModelOf(::MemberManagementViewModel)
+    viewModelOf(::AccountSettingViewModel)
 }

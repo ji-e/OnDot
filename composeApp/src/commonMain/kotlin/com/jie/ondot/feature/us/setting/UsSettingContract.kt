@@ -8,6 +8,8 @@ data class UsSettingUiState(
     val name: TextFieldValue = TextFieldValue(),
     val initialName: String = "",
     val originName: String = "",
+    val isMe: Boolean = false,
+    val fromAccountSetting: Boolean = false,
 ) : BaseUiState {
     val isChanged: Boolean
         get() = name.text.isNotBlank() && name.text != initialName
@@ -15,4 +17,5 @@ data class UsSettingUiState(
 
 sealed interface UsSettingSideEffect : UiSideEffect {
     data object Back : UsSettingSideEffect
+    data object NavigateToInvite : UsSettingSideEffect
 }

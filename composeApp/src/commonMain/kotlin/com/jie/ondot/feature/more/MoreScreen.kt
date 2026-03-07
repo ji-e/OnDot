@@ -11,7 +11,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.jie.ondot.base.BaseScreen
@@ -22,7 +21,6 @@ import com.jie.ondot.feature.more.component.MoreEnum
 import com.jie.ondot.feature.more.component.MoreHeaderMenu
 import com.jie.ondot.feature.more.component.MoreMenu
 import com.jie.ondot.theme.ColorPrimary
-import com.jie.ondot.theme.OnDotTheme
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -35,7 +33,7 @@ fun MoreScreen(
         onSideEffect = { sideEffect ->
             when (sideEffect) {
                 is MoreSideEffect.NavigateToSignIn -> {
-                    navController.navigate("signIn") {
+                    navController.navigate("auth") {
                         popUpTo(0) { inclusive = true }
                     }
                 }
@@ -43,16 +41,16 @@ fun MoreScreen(
         }
     ) { _ ->
         MoreContent(
-            onLogoutClick = { viewModel.logout() },
-            onLeaveFamilyClick = { viewModel.leaveFamily() }
+            onMemberManagementClick = { navController.navigate("more/memberManagement") },
+            onAccountSettingClick = { navController.navigate("more/accountSetting") }
         )
     }
 }
 
 @Composable
 private fun MoreContent(
-    onLogoutClick: () -> Unit,
-    onLeaveFamilyClick: () -> Unit,
+    onMemberManagementClick: () -> Unit,
+    onAccountSettingClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -60,27 +58,37 @@ private fun MoreContent(
             .padding(bottom = 80.dp)
     ) {
         ODTopBar(
-            title = TopBarItem.Title(""),
+            title = TopBarItem.Title("더보기"),
             readingItem = null
         )
 
-        MoreHeaderMenu(title = "구성원")
-
-        MoreEnum.member.forEach {
-            MoreMenu(
-                more = it,
-                onClick = {}
-            )
-        }
-
-        Spacer(modifier = Modifier.height(32.dp))
+//        MoreHeaderMenu(title = "구성원")
+//
+//        MoreEnum.member.forEach {
+//            MoreMenu(
+//                label = it.displayName,
+//                onClick = {
+//                    when (it) {
+//                        MoreEnum.MANAGEMENT_MEMBER -> onMemberManagementClick()
+//                        else -> Unit
+//                    }
+//                }
+//            )
+//        }
+//
+//        Spacer(modifier = Modifier.height(32.dp))
 
         MoreHeaderMenu(title = "설정")
 
         MoreEnum.setting.forEach {
             MoreMenu(
-                more = it,
-                onClick = {}
+                label = it.displayName,
+                onClick = {
+                    when (it) {
+                        MoreEnum.MY_SETTING -> onAccountSettingClick()
+                        else -> Unit
+                    }
+                }
             )
         }
 
@@ -90,7 +98,7 @@ private fun MoreContent(
 
         MoreEnum.help.forEach {
             MoreMenu(
-                more = it,
+                label = it.displayName,
                 onClick = {}
             )
         }
@@ -114,18 +122,5 @@ private fun MoreContent(
         }
 
         Spacer(modifier = Modifier.weight(1f))
-
-    }
-}
-
-
-@Preview
-@Composable
-private fun MoreScreenPreview() {
-    OnDotTheme {
-        MoreContent(
-            onLogoutClick = {},
-            onLeaveFamilyClick = {}
-        )
     }
 }

@@ -37,7 +37,7 @@ fun MoreHeaderMenu(
 @Composable
 fun MoreMenu(
     modifier: Modifier = Modifier,
-    more: MoreEnum,
+    label:String ,
     onClick: () -> Unit,
 ) {
     Row(
@@ -49,14 +49,14 @@ fun MoreMenu(
         verticalAlignment = Alignment.CenterVertically
     ) {
         ODText(
-            text = more.displayName,
+            text = label,
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.weight(1f)
         )
 
         Icon(
             painter = painterResource(Res.drawable.ic_keyboard_arrow_right),
-            contentDescription = more.displayName,
+            contentDescription = label,
             modifier = Modifier.size(24.dp),
             tint = ColorGray.Gray_500
         )

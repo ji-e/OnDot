@@ -10,6 +10,8 @@ import androidx.navigation.navArgument
 import com.jie.ondot.feature.auth.AuthScreen
 import com.jie.ondot.feature.main.MainScreen
 import com.jie.ondot.feature.invite.InviteScreen
+import com.jie.ondot.feature.more.accountSetting.AccountSettingScreen
+import com.jie.ondot.feature.more.memberManagement.MemberManagementScreen
 import com.jie.ondot.feature.us.detail.UsDetailScreen
 import com.jie.ondot.feature.us.setting.UsSettingScreen
 import com.jie.ondot.theme.OnDotTheme
@@ -52,10 +54,22 @@ fun App(initialSenderUid: String? = null) {
                 UsDetailScreen(navController = navController)
             }
             composable(
-                route = "us/setting/{uid}",
-                arguments = listOf(navArgument("uid") { type = NavType.StringType })
+                route = "us/setting/{uid}?fromAccountSetting={fromAccountSetting}",
+                arguments = listOf(
+                    navArgument("uid") { type = NavType.StringType },
+                    navArgument("fromAccountSetting") {
+                        type = NavType.BoolType
+                        defaultValue = false
+                    }
+                )
             ) {
                 UsSettingScreen(navController = navController)
+            }
+            composable("more/memberManagement") {
+                MemberManagementScreen(navController = navController)
+            }
+            composable("more/accountSetting") {
+                AccountSettingScreen(navController = navController)
             }
         }
     }

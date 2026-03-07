@@ -109,10 +109,13 @@ class AuthRepositoryImpl(
         Unit
     }
 
-    override suspend fun signOut() {
-        safeSuspendCall("signOut") {
-            auth.signOut()
-        }
+    override suspend fun signOut(): Result<Unit> = safeSuspendCall("signOut") {
+        auth.signOut()
+    }
+
+    override suspend fun deleteAccount(): Result<Unit> = safeSuspendCall("deleteAccount") {
+        auth.currentUser?.delete()?.await()
+        Unit
     }
 
     override fun getCurrentUid(): String? = auth.currentUser?.uid
