@@ -1,25 +1,15 @@
 package com.jie.ondot.feature.more.accountSetting
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.jie.ondot.base.BaseScreen
-import com.jie.ondot.component.ODText
 import com.jie.ondot.component.topbar.ODTopBar
 import com.jie.ondot.component.topbar.TopBarItem
-import com.jie.ondot.theme.ColorGray
+import com.jie.ondot.feature.more.component.MoreMenu
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -37,6 +27,11 @@ fun AccountSettingScreen(
     ) { state ->
         AccountSettingContent(
             onBackClick = { viewModel.navigateBack() },
+            onNicknameChangeClick = {
+                navController.navigate("us/setting/${state.uid}?fromAccountSetting=true") {
+                    popUpTo("more") { inclusive = false }
+                }
+            },
             onLogoutClick = { viewModel.logout() },
             onDeleteAccountClick = { viewModel.deleteAccount() }
         )
@@ -46,6 +41,7 @@ fun AccountSettingScreen(
 @Composable
 private fun AccountSettingContent(
     onBackClick: () -> Unit,
+    onNicknameChangeClick: () -> Unit,
     onLogoutClick: () -> Unit,
     onDeleteAccountClick: () -> Unit,
 ) {
@@ -61,47 +57,19 @@ private fun AccountSettingContent(
             modifier = Modifier.fillMaxSize()
         ) {
             item {
-                ODText(
-                    text = "계정 관리",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
+                MoreMenu(
+                    label = "이름 수정",
+                    onClick = onNicknameChangeClick
                 )
-
-                SettingItem(
-                    text = "로그아웃",
+                MoreMenu(
+                    label = "로그아웃",
                     onClick = onLogoutClick
                 )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                SettingItem(
-                    text = "서비스 탈퇴",
-                    onClick = onDeleteAccountClick,
-                    color = ColorGray.Gray_400
+                MoreMenu(
+                    label = "서비스 탈퇴",
+                    onClick = onDeleteAccountClick
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun SettingItem(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    color: androidx.compose.ui.graphics.Color = ColorGray.Gray_700,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ODText(
-            text = text,
-            style = MaterialTheme.typography.bodyLarge,
-            color = color
-        )
     }
 }

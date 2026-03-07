@@ -9,6 +9,7 @@ data class UsSettingUiState(
     val initialName: String = "",
     val originName: String = "",
     val isMe: Boolean = false,
+    val fromAccountSetting: Boolean = false,
 ) : BaseUiState {
     val isChanged: Boolean
         get() = name.text.isNotBlank() && name.text != initialName

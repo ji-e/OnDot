@@ -74,8 +74,14 @@ private fun UsSettingScreenContent(
             .fillMaxSize()
             .imePadding()
     ) {
+        val title = when {
+            uiState.fromAccountSetting -> "이름 수정"
+            uiState.isMe -> "나"
+            else -> uiState.initialName
+        }
+
         ODTopBar(
-            title = TopBarItem.Title(if (uiState.isMe) "나" else uiState.initialName),
+            title = TopBarItem.Title(title),
             readingItem = TopBarItem.ReadingItem(action = onBack),
         )
 
@@ -95,7 +101,7 @@ private fun UsSettingScreenContent(
                 isCount = true
             )
 
-            if (uiState.isMe) {
+            if (uiState.isMe && uiState.fromAccountSetting.not()) {
                 Row(
                     modifier = Modifier.align(Alignment.End)
                         .noRippleClickable(onClick = onLeaveFamily),

@@ -16,9 +16,12 @@ class UsSettingViewModel(
 ) : BaseViewModel<UsSettingUiState>() {
 
     private val targetUid: String = savedStateHandle["uid"] ?: ""
+    private val fromAccountSetting: Boolean = savedStateHandle["fromAccountSetting"] ?: false
     private val myUid: String = authRepository.getCurrentUid() ?: ""
 
-    override val initialState: UsSettingUiState = UsSettingUiState()
+    override val initialState: UsSettingUiState = UsSettingUiState(
+        fromAccountSetting = fromAccountSetting
+    )
 
     init {
         loadNickname()

@@ -54,8 +54,14 @@ fun App(initialSenderUid: String? = null) {
                 UsDetailScreen(navController = navController)
             }
             composable(
-                route = "us/setting/{uid}",
-                arguments = listOf(navArgument("uid") { type = NavType.StringType })
+                route = "us/setting/{uid}?fromAccountSetting={fromAccountSetting}",
+                arguments = listOf(
+                    navArgument("uid") { type = NavType.StringType },
+                    navArgument("fromAccountSetting") {
+                        type = NavType.BoolType
+                        defaultValue = false
+                    }
+                )
             ) {
                 UsSettingScreen(navController = navController)
             }

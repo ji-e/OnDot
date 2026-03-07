@@ -5,6 +5,7 @@ import com.jie.ondot.base.UiSideEffect
 
 data class AccountSettingUiState(
     val isLoading: Boolean = false,
+    val uid: String = "",
 ) : BaseUiState
 
 sealed interface AccountSettingSideEffect : UiSideEffect {
