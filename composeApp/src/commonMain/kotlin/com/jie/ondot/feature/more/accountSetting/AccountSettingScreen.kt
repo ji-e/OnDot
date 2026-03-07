@@ -23,6 +23,7 @@ fun AccountSettingScreen(
     viewModel: AccountSettingViewModel = koinViewModel(),
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var showDeleteAccountDialog by remember { mutableStateOf(false) }
 
     BaseScreen(
         viewModel = viewModel,
@@ -45,7 +46,7 @@ fun AccountSettingScreen(
                 }
             },
             onLogoutClick = { showLogoutDialog = true },
-            onDeleteAccountClick = { viewModel.deleteAccount() }
+            onDeleteAccountClick = { showDeleteAccountDialog = true }
         )
 
         if (showLogoutDialog) {
@@ -59,6 +60,20 @@ fun AccountSettingScreen(
                     viewModel.logout()
                 },
                 onCancel = { showLogoutDialog = false }
+            )
+        }
+
+        if (showDeleteAccountDialog) {
+            ODDialog(
+                onDismissRequest = { showDeleteAccountDialog = false },
+                title = "서비스 탈퇴",
+                message = "정말 탈퇴하시겠습니까?\n탈퇴 시 모든 데이터가 삭제되며\n복구할 수 없습니다.",
+                confirmText = "탈퇴하기",
+                onConfirm = {
+                    showDeleteAccountDialog = false
+                    viewModel.deleteAccount()
+                },
+                onCancel = { showDeleteAccountDialog = false }
             )
         }
     }
