@@ -13,6 +13,7 @@ import com.jie.ondot.feature.invite.InviteScreen
 import com.jie.ondot.feature.more.accountSetting.AccountSettingScreen
 import com.jie.ondot.feature.more.memberManagement.MemberManagementScreen
 import com.jie.ondot.feature.more.notificationSetting.NotificationSettingScreen
+import com.jie.ondot.feature.more.notificationSetting.safetyNotificationSetting.SafetyNotificationSettingScreen
 import com.jie.ondot.feature.us.detail.UsDetailScreen
 import com.jie.ondot.feature.us.setting.UsSettingScreen
 import com.jie.ondot.theme.OnDotTheme
@@ -74,6 +75,9 @@ fun App(initialSenderUid: String? = null) {
             }
             composable("more/notificationSetting") {
                 NotificationSettingScreen(navController = navController)
+            }
+            composable("more/notificationSetting/safety") {
+                SafetyNotificationSettingScreen(navController = navController)
             }
         }
     }
