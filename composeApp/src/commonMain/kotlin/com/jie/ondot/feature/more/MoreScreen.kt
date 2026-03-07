@@ -42,7 +42,8 @@ fun MoreScreen(
     ) { _ ->
         MoreContent(
             onMemberManagementClick = { navController.navigate("more/memberManagement") },
-            onAccountSettingClick = { navController.navigate("more/accountSetting") }
+            onAccountSettingClick = { navController.navigate("more/accountSetting") },
+            onNotificationSettingClick = { navController.navigate("more/notificationSetting") }
         )
     }
 }
@@ -51,6 +52,7 @@ fun MoreScreen(
 private fun MoreContent(
     onMemberManagementClick: () -> Unit,
     onAccountSettingClick: () -> Unit,
+    onNotificationSettingClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -86,6 +88,7 @@ private fun MoreContent(
                 onClick = {
                     when (it) {
                         MoreEnum.MY_SETTING -> onAccountSettingClick()
+                        MoreEnum.SETTING_NOTIFICATION -> onNotificationSettingClick()
                         else -> Unit
                     }
                 }
