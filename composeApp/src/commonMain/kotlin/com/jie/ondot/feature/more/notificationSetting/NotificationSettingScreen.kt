@@ -33,12 +33,15 @@ fun NotificationSettingScreen(
         onSideEffect = { sideEffect ->
             when (sideEffect) {
                 is NotificationSettingSideEffect.NavigateBack -> navController.popBackStack()
+                is NotificationSettingSideEffect.NavigateToSafetyNotificationSetting -> {
+                    navController.navigate("more/notificationSetting/safety")
+                }
             }
         }
     ) { state ->
         NotificationSettingContent(
             onBackClick = viewModel::navigateBack,
-            onReliefNotificationClick = {},
+            onSafetyNotificationClick = viewModel::navigateToSafetyNotificationSetting,
             onDoNotDisturbClick = {}
         )
     }
@@ -47,7 +50,7 @@ fun NotificationSettingScreen(
 @Composable
 private fun NotificationSettingContent(
     onBackClick: () -> Unit,
-    onReliefNotificationClick: () -> Unit,
+    onSafetyNotificationClick: () -> Unit,
     onDoNotDisturbClick: () -> Unit,
 ) {
     Column(
@@ -64,7 +67,7 @@ private fun NotificationSettingContent(
             item {
                 MoreMenu(
                     label = "안심 알림 설정",
-                    onClick = onReliefNotificationClick
+                    onClick = onSafetyNotificationClick
                 )
                 MoreMenu(
                     label = "방해 금지 설정",
