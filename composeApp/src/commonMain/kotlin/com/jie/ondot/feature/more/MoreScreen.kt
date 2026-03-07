@@ -42,8 +42,7 @@ fun MoreScreen(
     ) { _ ->
         MoreContent(
             onMemberManagementClick = { navController.navigate("more/memberManagement") },
-            onLogoutClick = { viewModel.logout() },
-            onLeaveFamilyClick = { viewModel.leaveFamily() }
+            onAccountSettingClick = { navController.navigate("more/accountSetting") }
         )
     }
 }
@@ -51,8 +50,7 @@ fun MoreScreen(
 @Composable
 private fun MoreContent(
     onMemberManagementClick: () -> Unit,
-    onLogoutClick: () -> Unit,
-    onLeaveFamilyClick: () -> Unit,
+    onAccountSettingClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -64,28 +62,33 @@ private fun MoreContent(
             readingItem = null
         )
 
-//        MoreHeaderMenu(title = "구성원")
-//
-//        MoreEnum.member.forEach {
-//            MoreMenu(
-//                more = it,
-//                onClick = {
-//                    when (it) {
-//                        MoreEnum.MANAGEMENT_MEMBER -> onMemberManagementClick()
-//                        else -> Unit
-//                    }
-//                }
-//            )
-//        }
-//
-//        Spacer(modifier = Modifier.height(32.dp))
+        MoreHeaderMenu(title = "구성원")
+
+        MoreEnum.member.forEach {
+            MoreMenu(
+                more = it,
+                onClick = {
+                    when (it) {
+                        MoreEnum.MANAGEMENT_MEMBER -> onMemberManagementClick()
+                        else -> Unit
+                    }
+                }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
 
         MoreHeaderMenu(title = "설정")
 
         MoreEnum.setting.forEach {
             MoreMenu(
                 more = it,
-                onClick = {}
+                onClick = {
+                    when (it) {
+                        MoreEnum.MY_SETTING -> onAccountSettingClick()
+                        else -> Unit
+                    }
+                }
             )
         }
 
@@ -119,6 +122,5 @@ private fun MoreContent(
         }
 
         Spacer(modifier = Modifier.weight(1f))
-
     }
 }
