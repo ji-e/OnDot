@@ -22,7 +22,7 @@ class AccountSettingViewModel(
     fun logout() {
         launchWithLoading {
             authRepository.signOut().handleResult {
-                postSideEffect { AccountSettingSideEffect.NavigateBack }
+                postSideEffect { AccountSettingSideEffect.NavigateToAuth }
             }
         }
     }
@@ -30,7 +30,7 @@ class AccountSettingViewModel(
     fun deleteAccount() {
         launchWithLoading {
             authRepository.deleteAccount().handleResult {
-                postSideEffect { AccountSettingSideEffect.NavigateBack }
+                postSideEffect { AccountSettingSideEffect.NavigateToAuth }
             }
         }
     }

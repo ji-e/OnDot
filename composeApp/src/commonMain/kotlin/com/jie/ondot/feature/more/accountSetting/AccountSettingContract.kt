@@ -10,4 +10,5 @@ data class AccountSettingUiState(
 
 sealed interface AccountSettingSideEffect : UiSideEffect {
     data object NavigateBack : AccountSettingSideEffect
+    data object NavigateToAuth : AccountSettingSideEffect
 }
