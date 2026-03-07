@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,7 +18,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.jie.ondot.theme.ColorGray
@@ -50,13 +50,13 @@ fun ODDialog(
             // Content Area
             Column(
                 modifier = Modifier
-                    .padding(top = 40.dp, bottom = 32.dp, start = 24.dp, end = 24.dp),
+                    .padding(vertical  = 32.dp, horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 ODText(
                     text = title,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
                     color = ColorGray.Gray_700
                 )
@@ -64,8 +64,6 @@ fun ODDialog(
                     Box(modifier = Modifier.height(8.dp))
                     ODText(
                         text = message,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium,
                         color = ColorGray.Gray_700,
                         textAlign = TextAlign.Center
                     )
@@ -92,7 +90,7 @@ fun ODDialog(
                     ) {
                         ODText(
                             text = cancelText,
-                            fontSize = 16.sp,
+                            style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.Medium,
                             color = ColorGray.Gray_600
                         )
@@ -111,7 +109,7 @@ fun ODDialog(
                 ) {
                     ODText(
                         text = confirmText,
-                        fontSize = 16.sp,
+                        style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium,
                         color = ColorGray.White
                     )
