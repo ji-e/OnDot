@@ -15,8 +15,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.lifecycleScope
 import com.google.firebase.messaging.FirebaseMessaging
+import com.jie.ondot.repository.AuthRepository
 import com.jie.ondot.repository.StatusRepository
+import com.jie.ondot.repository.UserRepository
+import com.jie.ondot.utils.PhoneUsageTracker
 import io.github.aakira.napier.DebugAntilog
 import io.github.aakira.napier.Napier
 import kotlinx.coroutines.MainScope
@@ -28,6 +32,8 @@ import org.koin.dsl.module
 class MainActivity : ComponentActivity() {
 
     private val statusRepository: StatusRepository by inject()
+    private val authRepository: AuthRepository by inject()
+    private val userRepository: UserRepository by inject()
     private var senderUid by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -70,6 +76,24 @@ class MainActivity : ComponentActivity() {
             )
             getSystemService(NotificationManager::class.java)
                 .createNotificationChannel(channel)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateLastPhoneUsedAt()
+    }
+
+    private fun updateLastPhoneUsedAt() {
+        val tracker = PhoneUsageTracker(this)
+        lifecycleScope.launch {
+            val uid = authRepository.getCurrentUid() ?: return@launch
+            val lastUsed = if (tracker.hasUsagePermission()) {
+                tracker.getLastPhoneUsedAt()
+            } else {
+                System.currentTimeMillis() // 권한 없으면 앱 실행 시간으로 대체
+            }
+            userRepository.updateLastPhoneUsedAt(uid, lastUsed)
         }
     }
 
