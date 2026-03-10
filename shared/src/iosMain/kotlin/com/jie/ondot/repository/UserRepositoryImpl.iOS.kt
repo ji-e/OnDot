@@ -3,7 +3,6 @@
 package com.jie.ondot.repository
 
 import cocoapods.FirebaseFirestoreInternal.FIRFirestore
-import cocoapods.FirebaseFirestoreInternal.FIRListenerRegistrationProtocol
 import cocoapods.FirebaseFirestoreInternal.FIRQueryDocumentSnapshot
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.channels.awaitClose
@@ -93,10 +92,25 @@ class UserRepositoryImpl : UserRepository {
                 }
                 val documents = snapshot?.documents()?.mapNotNull { it as? FIRQueryDocumentSnapshot }
                 val map = documents?.associate {
-                    it.documentID to (it.data()?.get("nickname") as? String ?: "")
+                    it.documentID to (it.data()["nickname"] as? String ?: "")
                 } ?: emptyMap()
                 trySend(map)
             }
-        awaitClose { (listener as? FIRListenerRegistrationProtocol)?.remove() }
+        awaitClose { listener.remove() }
     }
+
+    override suspend fun updateLastPhoneUsedAt(uid: String, lastUsedAt: Long): Result<Unit> =
+        suspendCancellableCoroutine { cont ->
+            db.collectionWithPath("users")
+                .documentWithPath(uid)
+                .setData(
+                    mapOf("lastPhoneUsedAt" to lastUsedAt) as Map<Any?, *>,
+                    merge = true
+                ) { error ->
+                    if (error != null)
+                        cont.resume(Result.failure(Exception(error.localizedDescription)))
+                    else
+                        cont.resume(Result.success(Unit))
+                }
+        }
 }

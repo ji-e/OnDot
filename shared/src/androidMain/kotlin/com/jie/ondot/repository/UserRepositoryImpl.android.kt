@@ -87,4 +87,16 @@ class UserRepositoryImpl : UserRepository {
                 }
             awaitClose { listener.remove() }
         }
+
+    override suspend fun updateLastPhoneUsedAt(uid: String, lastUsedAt: Long): Result<Unit> {
+        return try {
+            db.collection("users")
+                .document(uid)
+                .set(mapOf("lastPhoneUsedAt" to lastUsedAt), SetOptions.merge())
+                .await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }
