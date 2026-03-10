@@ -9,4 +9,8 @@ class NotificationSettingViewModel : BaseViewModel<NotificationSettingUiState>()
     fun navigateBack() {
         postSideEffect { NotificationSettingSideEffect.NavigateBack }
     }
+
+    fun navigateToSafetyNotificationSetting() {
+        postSideEffect { NotificationSettingSideEffect.NavigateToSafetyNotificationSetting }
+    }
 }

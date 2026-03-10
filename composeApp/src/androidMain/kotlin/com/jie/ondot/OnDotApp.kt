@@ -22,9 +22,13 @@ class OnDotApp : Application() {
         }
 
         startKoin {
-            androidContext(this@OnDotApp)
             androidLogger()
-            modules(appModule, domainModule, platformModule)
+            androidContext(this@OnDotApp)
+            modules(
+                appModule,
+                domainModule,
+                platformModule
+            )
         }
     }
 }

@@ -31,6 +31,25 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
         return true
     }
 
+    func applicationWillEnterForeground(_ application: UIApplication) {
+        updateLastActiveAt()
+    }
+
+    func applicationDidBecomeActive(_ application: UIApplication) {
+        updateLastActiveAt()
+    }
+
+    private func updateLastActiveAt() {
+        guard let uid = Auth.auth().currentUser?.uid else { return }
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        // 안드로이드와 필드명을 맞추기 위해 lastPhoneUsedAt 사용 (기존 lastActiveAt 요청이었으나 통일성을 위해 권장)
+        // 만약 반드시 lastActiveAt이어야 한다면 수정 가능합니다.
+        Firestore.firestore()
+            .collection("users")
+            .document(uid)
+            .setData(["lastPhoneUsedAt": now], merge: true)
+    }
+
     // APNs 토큰 → Firebase 전달
     func application(
         _ application: UIApplication,

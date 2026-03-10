@@ -11,4 +11,5 @@ data class NotificationSettingUiState(
 
 sealed interface NotificationSettingSideEffect : UiSideEffect {
     data object NavigateBack : NotificationSettingSideEffect
+    data object NavigateToSafetyNotificationSetting : NotificationSettingSideEffect
 }

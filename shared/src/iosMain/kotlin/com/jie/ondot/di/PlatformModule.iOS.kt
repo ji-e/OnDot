@@ -4,10 +4,13 @@ import com.jie.ondot.repository.AuthRepository
 import com.jie.ondot.repository.AuthRepositoryImpl
 import com.jie.ondot.repository.FamilyRepository
 import com.jie.ondot.repository.FamilyRepositoryImpl
+import com.jie.ondot.repository.SafetySettingsRepository
+import com.jie.ondot.repository.SafetySettingsRepositoryImpl
 import com.jie.ondot.repository.StatusRepository
 import com.jie.ondot.repository.StatusRepositoryImpl
 import com.jie.ondot.repository.UserRepository
 import com.jie.ondot.repository.UserRepositoryImpl
+import com.jie.ondot.utils.PhoneUsageTracker
 import org.koin.dsl.module
 
 actual val platformModule = module {
@@ -20,10 +23,16 @@ actual val platformModule = module {
     }
 
     single<FamilyRepository> {
-        FamilyRepositoryImpl(get())
+        FamilyRepositoryImpl(get(), get())
     }
 
     single<UserRepository> {
         UserRepositoryImpl()
     }
+
+    single<SafetySettingsRepository> {
+        SafetySettingsRepositoryImpl()
+    }
+
+    single { PhoneUsageTracker() }
 }
