@@ -26,7 +26,6 @@ import com.jie.ondot.model.Status
 import com.jie.ondot.theme.ColorGray
 import com.jie.ondot.theme.OnDotTheme
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import ondot.composeapp.generated.resources.Res
 import ondot.composeapp.generated.resources.ic_keyboard_arrow_right
@@ -72,9 +71,8 @@ private fun FamilyMemberItem(
 
         val isToday = sentDate == today
         val timeLabel = when {
-            isToday -> formatTodayTime(sentAt)
-            sentAt != null -> formatRecentTime(sentAt)
-            else -> "."
+            isToday && sentAt != null -> formatTodayTime(sentAt)
+            else -> "아직 소식이 없어요"
         }
         val emoji = if (isToday) member.status?.emoji ?: "∙" else "∙"
         val hasEmoji = isToday && member.status?.emoji != null
@@ -142,17 +140,6 @@ private fun formatTodayTime(sentAt: Long): String {
     val amPm = if (hour < 12) "오전" else "오후"
     val formattedHour = if (hour % 12 == 0) 12 else hour % 12
     return "오늘 $amPm ${formattedHour}:${minute.toString().padStart(2, '0')}"
-}
-
-private fun formatRecentTime(sentAt: Long): String {
-    val instant = Instant.fromEpochMilliseconds(sentAt)
-    val dt = instant.toLocalDateTime(TimeZone.currentSystemDefault())
-    val year = dt.year.toString()
-    val month = dt.month.number.toString()
-    val day = dt.day.toString()
-    val hour = dt.hour.toString().padStart(2, '0')
-    val minute = dt.minute.toString().padStart(2, '0')
-    return "마지막 온점 · ${year}년 ${month}월 ${day}일 $hour:$minute"
 }
 
 @Preview(showBackground = true)

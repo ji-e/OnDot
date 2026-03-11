@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -23,6 +24,10 @@ import com.jie.ondot.model.FamilyMember
 import com.jie.ondot.model.Status
 import com.jie.ondot.theme.ColorGray
 import com.jie.ondot.theme.ColorPrimary
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 @Composable
 fun FamilyMemberList(
@@ -48,12 +53,20 @@ private fun FamilyMemberItem(
     member: FamilyMember,
     modifier: Modifier = Modifier,
 ) {
+    val isToday = remember(member.status?.sentAt) {
+        val sentAt = member.status?.sentAt ?: return@remember false
+        val systemTZ = TimeZone.currentSystemDefault()
+        val today = Clock.System.now().toLocalDateTime(systemTZ).date
+        val sentDate = Instant.fromEpochMilliseconds(sentAt).toLocalDateTime(systemTZ).date
+        sentDate == today
+    }
+
     Column(
         modifier = modifier.width(52.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val hasStatus = member.status?.emoji != null
-        val emoji = member.status?.emoji ?: "∙"
+        val hasStatus = isToday && member.status?.emoji != null
+        val emoji = if (hasStatus) member.status?.emoji ?: "∙" else "∙"
 
         Box(
             modifier = Modifier.size(40.dp),
@@ -82,7 +95,7 @@ private fun FamilyMemberListPreview() {
             FamilyMember(
                 uid = "1",
                 name = "아빠",
-                status = Status(emoji = "😊")
+                status = Status(emoji = "😊", sentAt = Clock.System.now().toEpochMilliseconds())
             ),
             FamilyMember(
                 uid = "2",
@@ -91,7 +104,7 @@ private fun FamilyMemberListPreview() {
             FamilyMember(
                 uid = "3",
                 name = "동생",
-                status = Status(emoji = "•")
+                status = Status(emoji = "•", sentAt = 0L)
             )
         )
     )
