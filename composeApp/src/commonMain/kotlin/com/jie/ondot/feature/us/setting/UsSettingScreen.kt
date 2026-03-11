@@ -90,7 +90,7 @@ private fun UsSettingScreenContent(
                 .padding(horizontal = 32.dp)
                 .weight(1f)
         ) {
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             ODTextField(
                 value = uiState.name,

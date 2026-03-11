@@ -2,6 +2,8 @@ package com.jie.ondot.di
 
 import com.jie.ondot.repository.AuthRepository
 import com.jie.ondot.repository.AuthRepositoryImpl
+import com.jie.ondot.repository.DnDSettingsRepository
+import com.jie.ondot.repository.DnDSettingsRepositoryImpl
 import com.jie.ondot.repository.FamilyRepository
 import com.jie.ondot.repository.FamilyRepositoryImpl
 import com.jie.ondot.repository.SafetySettingsRepository
@@ -32,6 +34,10 @@ actual val platformModule = module {
 
     single<SafetySettingsRepository> {
         SafetySettingsRepositoryImpl()
+    }
+
+    single<DnDSettingsRepository> {
+        DnDSettingsRepositoryImpl()
     }
 
     single { PhoneUsageTracker() }

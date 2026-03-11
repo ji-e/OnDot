@@ -2,6 +2,7 @@ package com.jie.ondot.feature.more.notificationSetting.safetyNotificationSetting
 
 import androidx.lifecycle.viewModelScope
 import com.jie.ondot.base.BaseViewModel
+import com.jie.ondot.model.SafetySetting
 import com.jie.ondot.repository.AuthRepository
 import com.jie.ondot.repository.FamilyRepository
 import com.jie.ondot.repository.SafetySettingsRepository
@@ -57,21 +58,23 @@ class SafetyNotificationSettingViewModel(
         postSideEffect { SafetyNotificationSettingSideEffect.OpenUsageSettings }
     }
 
-    fun updateSetting(targetUid: String, enabled: Boolean, thresholdHours: Int) {
+    // 개별 설정 저장 (기존 방식 유지하되, UI에서 필요시 호출)
+    fun saveAllSettings(localSettings: Map<String, SafetySetting>) {
         val state = container.uiState.value
         val familyId = state.familyId ?: return
         val myUid = state.myUid ?: return
 
-        viewModelScope.launch {
-            safetySettingsRepository.setSafetySetting(
-                familyId = familyId,
-                myUid = myUid,
-                targetUid = targetUid,
-                enabled = enabled,
-                thresholdHours = thresholdHours
-            ).onFailure {
-                postSideEffect { SafetyNotificationSettingSideEffect.ShowError("저장 실패") }
+        launchWithLoading {
+            localSettings.forEach { (targetUid, setting) ->
+                safetySettingsRepository.setSafetySetting(
+                    familyId = familyId,
+                    myUid = myUid,
+                    targetUid = targetUid,
+                    enabled = setting.enabled,
+                    thresholdHours = setting.thresholdHours
+                ).getOrThrow()
             }
+            showSnackbar("저장되었습니다.")
         }
     }
 
