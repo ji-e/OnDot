@@ -13,4 +13,8 @@ class NotificationSettingViewModel : BaseViewModel<NotificationSettingUiState>()
     fun navigateToSafetyNotificationSetting() {
         postSideEffect { NotificationSettingSideEffect.NavigateToSafetyNotificationSetting }
     }
+
+    fun navigateToDnDNotificationSetting() {
+        postSideEffect { NotificationSettingSideEffect.NavigateToDnDNotificationSetting }
+    }
 }

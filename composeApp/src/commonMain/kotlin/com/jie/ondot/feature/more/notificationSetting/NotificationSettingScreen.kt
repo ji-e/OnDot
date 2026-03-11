@@ -25,13 +25,16 @@ fun NotificationSettingScreen(
                 is NotificationSettingSideEffect.NavigateToSafetyNotificationSetting -> {
                     navController.navigate("more/notificationSetting/safety")
                 }
+                is NotificationSettingSideEffect.NavigateToDnDNotificationSetting -> {
+                    navController.navigate("more/notificationSetting/dnd")
+                }
             }
         }
     ) { state ->
         NotificationSettingContent(
             onBackClick = viewModel::navigateBack,
             onSafetyNotificationClick = viewModel::navigateToSafetyNotificationSetting,
-            onDoNotDisturbClick = {}
+            onDoNotDisturbClick = viewModel::navigateToDnDNotificationSetting
         )
     }
 }
