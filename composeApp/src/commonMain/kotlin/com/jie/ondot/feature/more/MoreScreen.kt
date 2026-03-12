@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.jie.ondot.base.BaseScreen
 import com.jie.ondot.component.ODText
@@ -28,6 +30,8 @@ fun MoreScreen(
     navController: NavController,
     viewModel: MoreViewModel = koinViewModel(),
 ) {
+    val uiState by viewModel.container.uiState.collectAsStateWithLifecycle()
+
     BaseScreen(
         viewModel = viewModel,
         onSideEffect = { sideEffect ->
@@ -41,6 +45,7 @@ fun MoreScreen(
         }
     ) { _ ->
         MoreContent(
+            appVersion = uiState.appVersion,
             onAccountSettingClick = { navController.navigate("more/accountSetting") },
             onNotificationSettingClick = { navController.navigate("more/notificationSetting") },
             onPolicyClick = { navController.navigate("more/policy") },
@@ -51,6 +56,7 @@ fun MoreScreen(
 
 @Composable
 private fun MoreContent(
+    appVersion: String,
     onAccountSettingClick: () -> Unit,
     onNotificationSettingClick: () -> Unit,
     onPolicyClick: () -> Unit,
@@ -110,7 +116,7 @@ private fun MoreContent(
             )
 
             ODText(
-                text = "1.0.0",
+                text = appVersion,
                 style = MaterialTheme.typography.bodyLarge,
                 color = ColorPrimary.Primary_700,
             )

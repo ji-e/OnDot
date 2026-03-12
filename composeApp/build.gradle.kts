@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -7,6 +8,22 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
+}
+
+val appVersionCode = libs.versions.app.versionCode.get()
+val appVersionName = libs.versions.app.versionName.get()
+
+// Update iOS Config.xcconfig
+val xcconfigFile = file("../iosApp/Configuration/Config.xcconfig")
+if (xcconfigFile.exists()) {
+    val lines = xcconfigFile.readLines().map { line ->
+        when {
+            line.startsWith("CURRENT_PROJECT_VERSION=") -> "CURRENT_PROJECT_VERSION=$appVersionCode"
+            line.startsWith("MARKETING_VERSION=") -> "MARKETING_VERSION=$appVersionName"
+            else -> line
+        }
+    }
+    xcconfigFile.writeText(lines.joinToString("\n"))
 }
 
 kotlin {
@@ -94,8 +111,8 @@ android {
         applicationId = "com.jie.ondot"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = appVersionCode.toInt()
+        versionName = appVersionName
     }
     packaging {
         resources {
