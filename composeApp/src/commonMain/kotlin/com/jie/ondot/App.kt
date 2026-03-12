@@ -21,6 +21,7 @@ import com.jie.ondot.feature.more.accountSetting.AccountSettingScreen
 import com.jie.ondot.feature.more.memberManagement.MemberManagementScreen
 import com.jie.ondot.feature.more.notice.NoticeScreen
 import com.jie.ondot.feature.more.notificationSetting.NotificationSettingScreen
+import com.jie.ondot.feature.more.notificationSetting.breakReminder.BreakReminderScreen
 import com.jie.ondot.feature.more.notificationSetting.dndNotificationSetting.DnDNotificationSettingScreen
 import com.jie.ondot.feature.more.notificationSetting.safetyNotificationSetting.SafetyNotificationSettingScreen
 import com.jie.ondot.feature.more.policy.PolicyScreen
@@ -134,6 +135,9 @@ fun App(initialSenderUid: String? = null) {
             }
             composable("more/notificationSetting/dnd") {
                 DnDNotificationSettingScreen(navController = navController)
+            }
+            composable("more/notificationSetting/breakReminder") {
+                BreakReminderScreen(navController = navController)
             }
             composable("more/policy") {
                 PolicyScreen(navController = navController)

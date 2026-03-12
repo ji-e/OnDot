@@ -10,6 +10,7 @@ import com.jie.ondot.feature.more.accountSetting.AccountSettingViewModel
 import com.jie.ondot.feature.more.memberManagement.MemberManagementViewModel
 import com.jie.ondot.feature.more.notice.NoticeViewModel
 import com.jie.ondot.feature.more.notificationSetting.NotificationSettingViewModel
+import com.jie.ondot.feature.more.notificationSetting.breakReminder.BreakReminderViewModel
 import com.jie.ondot.feature.more.notificationSetting.dndNotificationSetting.DnDNotificationSettingViewModel
 import com.jie.ondot.feature.more.notificationSetting.safetyNotificationSetting.SafetyNotificationSettingViewModel
 import com.jie.ondot.feature.more.policy.PolicyViewModel
@@ -36,6 +37,7 @@ val appModule = module {
     viewModelOf(::NotificationSettingViewModel)
     viewModelOf(::SafetyNotificationSettingViewModel)
     viewModelOf(::DnDNotificationSettingViewModel)
+    viewModelOf(::BreakReminderViewModel)
     viewModelOf(::PolicyViewModel)
     viewModelOf(::NoticeViewModel)
 }
