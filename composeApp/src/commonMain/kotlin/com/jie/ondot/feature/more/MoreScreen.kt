@@ -41,18 +41,18 @@ fun MoreScreen(
         }
     ) { _ ->
         MoreContent(
-            onMemberManagementClick = { navController.navigate("more/memberManagement") },
             onAccountSettingClick = { navController.navigate("more/accountSetting") },
-            onNotificationSettingClick = { navController.navigate("more/notificationSetting") }
+            onNotificationSettingClick = { navController.navigate("more/notificationSetting") },
+            onPolicyClick = { navController.navigate("more/policy") }
         )
     }
 }
 
 @Composable
 private fun MoreContent(
-    onMemberManagementClick: () -> Unit,
     onAccountSettingClick: () -> Unit,
     onNotificationSettingClick: () -> Unit,
+    onPolicyClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -63,22 +63,6 @@ private fun MoreContent(
             title = TopBarItem.Title("더보기"),
             readingItem = null
         )
-
-//        MoreHeaderMenu(title = "구성원")
-//
-//        MoreEnum.member.forEach {
-//            MoreMenu(
-//                label = it.displayName,
-//                onClick = {
-//                    when (it) {
-//                        MoreEnum.MANAGEMENT_MEMBER -> onMemberManagementClick()
-//                        else -> Unit
-//                    }
-//                }
-//            )
-//        }
-//
-//        Spacer(modifier = Modifier.height(32.dp))
 
         MoreHeaderMenu(title = "설정")
 
@@ -102,7 +86,12 @@ private fun MoreContent(
         MoreEnum.help.forEach {
             MoreMenu(
                 label = it.displayName,
-                onClick = {}
+                onClick = {
+                    when (it) {
+                        MoreEnum.POLICY -> onPolicyClick()
+                        else -> Unit
+                    }
+                }
             )
         }
         Row(
