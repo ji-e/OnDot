@@ -28,13 +28,17 @@ fun NotificationSettingScreen(
                 is NotificationSettingSideEffect.NavigateToDnDNotificationSetting -> {
                     navController.navigate("more/notificationSetting/dnd")
                 }
+                is NotificationSettingSideEffect.NavigateToBreakReminder -> {
+                    navController.navigate("more/notificationSetting/breakReminder")
+                }
             }
         }
     ) { state ->
         NotificationSettingContent(
             onBackClick = viewModel::navigateBack,
             onSafetyNotificationClick = viewModel::navigateToSafetyNotificationSetting,
-            onDoNotDisturbClick = viewModel::navigateToDnDNotificationSetting
+            onDoNotDisturbClick = viewModel::navigateToDnDNotificationSetting,
+            onBreakReminderClick = viewModel::navigateToBreakReminder
         )
     }
 }
@@ -44,6 +48,7 @@ private fun NotificationSettingContent(
     onBackClick: () -> Unit,
     onSafetyNotificationClick: () -> Unit,
     onDoNotDisturbClick: () -> Unit,
+    onBreakReminderClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize()
@@ -64,6 +69,10 @@ private fun NotificationSettingContent(
                 MoreMenu(
                     label = "방해 금지 설정",
                     onClick = onDoNotDisturbClick
+                )
+                MoreMenu(
+                    label = "휴식 알림 설정",
+                    onClick = onBreakReminderClick
                 )
             }
         }
