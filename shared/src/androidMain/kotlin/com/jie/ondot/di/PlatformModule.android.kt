@@ -12,6 +12,8 @@ import com.jie.ondot.repository.StatusRepository
 import com.jie.ondot.repository.StatusRepositoryImpl
 import com.jie.ondot.repository.UserRepository
 import com.jie.ondot.repository.UserRepositoryImpl
+import com.jie.ondot.repository.VersionRepository
+import com.jie.ondot.repository.VersionRepositoryImpl
 import com.jie.ondot.utils.PhoneUsageTracker
 import org.koin.dsl.module
 
@@ -38,6 +40,10 @@ actual val platformModule = module {
 
     single<DnDSettingsRepository> {
         DnDSettingsRepositoryImpl()
+    }
+
+    single<VersionRepository> {
+        VersionRepositoryImpl()
     }
 
     single { PhoneUsageTracker(get()) }
