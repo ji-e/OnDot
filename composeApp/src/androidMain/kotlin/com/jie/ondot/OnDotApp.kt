@@ -14,6 +14,9 @@ class OnDotApp : Application() {
     override fun onCreate() {
         super.onCreate()
 
+        // Initialize Android Platform context
+        initAndroidPlatform(this)
+
         // Update security provider to support modern TLS/SSL for Firestore on older Android versions
         try {
             ProviderInstaller.installIfNeeded(this)

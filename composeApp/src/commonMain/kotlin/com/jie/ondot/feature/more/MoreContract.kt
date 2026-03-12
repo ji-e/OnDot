@@ -5,6 +5,7 @@ import com.jie.ondot.base.UiSideEffect
 
 data class MoreUiState(
     val isLoading: Boolean = false,
+    val appVersion: String = "",
 ) : BaseUiState
 
 sealed interface MoreSideEffect : UiSideEffect {

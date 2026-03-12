@@ -1,6 +1,7 @@
 package com.jie.ondot.feature.more
 
 import com.jie.ondot.base.BaseViewModel
+import com.jie.ondot.getPlatform
 import com.jie.ondot.repository.AuthRepository
 import com.jie.ondot.repository.FamilyRepository
 
@@ -9,7 +10,9 @@ class MoreViewModel(
     private val familyRepository: FamilyRepository,
 ) : BaseViewModel<MoreUiState>() {
 
-    override val initialState: MoreUiState = MoreUiState()
+    override val initialState: MoreUiState = MoreUiState(
+        appVersion = getPlatform().appVersion
+    )
 
     fun logout() {
         launchWithLoading {
