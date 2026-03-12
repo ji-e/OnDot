@@ -12,6 +12,7 @@ import com.jie.ondot.feature.main.MainScreen
 import com.jie.ondot.feature.invite.InviteScreen
 import com.jie.ondot.feature.more.accountSetting.AccountSettingScreen
 import com.jie.ondot.feature.more.memberManagement.MemberManagementScreen
+import com.jie.ondot.feature.more.notice.NoticeScreen
 import com.jie.ondot.feature.more.notificationSetting.NotificationSettingScreen
 import com.jie.ondot.feature.more.notificationSetting.dndNotificationSetting.DnDNotificationSettingScreen
 import com.jie.ondot.feature.more.notificationSetting.safetyNotificationSetting.SafetyNotificationSettingScreen
@@ -86,6 +87,9 @@ fun App(initialSenderUid: String? = null) {
             }
             composable("more/policy") {
                 PolicyScreen(navController = navController)
+            }
+            composable("more/notice") {
+                NoticeScreen(navController = navController)
             }
         }
     }
