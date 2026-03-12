@@ -1,5 +1,6 @@
 package com.jie.ondot.di
 
+import com.jie.ondot.AppViewModel
 import com.jie.ondot.feature.auth.AuthViewModel
 import com.jie.ondot.feature.home.HomeViewModel
 import com.jie.ondot.feature.invite.InviteViewModel
@@ -20,6 +21,7 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val appModule = module {
+    viewModelOf(::AppViewModel)
     viewModelOf(::AuthViewModel)
     viewModelOf(::InviteViewModel)
     viewModelOf(::MainViewModel)

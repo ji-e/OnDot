@@ -1,7 +1,9 @@
 package com.jie.ondot
 
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 
 class AndroidPlatform(private val context: Context) : Platform {
@@ -21,6 +23,13 @@ class AndroidPlatform(private val context: Context) : Platform {
         } catch (e: Exception) {
             "Unknown"
         }
+
+    override fun openUrl(url: String) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+    }
 }
 
 private var androidContext: Context? = null
