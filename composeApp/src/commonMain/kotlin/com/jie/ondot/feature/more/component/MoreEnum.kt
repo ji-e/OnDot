@@ -32,7 +32,7 @@ enum class MoreEnum(
         val help: List<MoreEnum>
             get() = listOf(
                 NOTICE,
-                FAQ,
+//                FAQ,
                 POLICY
             )
 
