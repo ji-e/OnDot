@@ -18,6 +18,7 @@ import com.jie.ondot.feature.trace.TraceViewModel
 import com.jie.ondot.feature.us.UsViewModel
 import com.jie.ondot.feature.us.detail.UsDetailViewModel
 import com.jie.ondot.feature.us.setting.UsSettingViewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
@@ -36,8 +37,11 @@ val appModule = module {
     viewModelOf(::AccountSettingViewModel)
     viewModelOf(::NotificationSettingViewModel)
     viewModelOf(::SafetyNotificationSettingViewModel)
-    viewModelOf(::DnDNotificationSettingViewModel)
-    viewModelOf(::BreakReminderViewModel)
+    
+    // Explicitly define view models that might have injection issues with viewModelOf
+    viewModel { DnDNotificationSettingViewModel(get(), get(), get()) }
+    viewModel { BreakReminderViewModel() }
+
     viewModelOf(::PolicyViewModel)
     viewModelOf(::NoticeViewModel)
 }
