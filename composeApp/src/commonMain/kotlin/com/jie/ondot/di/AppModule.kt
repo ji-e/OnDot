@@ -40,7 +40,7 @@ val appModule = module {
     
     // Explicitly define view models that might have injection issues with viewModelOf
     viewModel { DnDNotificationSettingViewModel(get(), get(), get()) }
-    viewModel { BreakReminderViewModel() }
+    viewModel { BreakReminderViewModel(get(), get(), get()) }
 
     viewModelOf(::PolicyViewModel)
     viewModelOf(::NoticeViewModel)
