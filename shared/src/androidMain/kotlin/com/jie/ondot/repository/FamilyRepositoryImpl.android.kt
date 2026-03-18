@@ -4,6 +4,7 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
+import com.jie.ondot.model.BreakReminderSetting
 import com.jie.ondot.model.Family
 import com.jie.ondot.model.FamilyMember
 import com.jie.ondot.model.Status
@@ -11,6 +12,7 @@ import com.jie.ondot.utils.default
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.util.UUID
@@ -190,6 +192,25 @@ class FamilyRepositoryImpl(
 
             listeners.add(statusListener)
             listeners.add(userListener)
+            
+            // 휴식 알림 설정 구독 추가
+            val familyIdJob = launch {
+                observeMyFamily().collectLatest { family ->
+                    val familyId = family?.familyId ?: return@collectLatest
+                    val breakReminderListener = db.collection("families")
+                        .document(familyId)
+                        .collection("breakReminderSettings")
+                        .document(uid)
+                        .addSnapshotListener { snap, _ ->
+                            val current = membersMap[uid] ?: FamilyMember(uid = uid)
+                            membersMap[uid] = current.copy(
+                                breakReminderSetting = snap?.toObject(BreakReminderSetting::class.java)
+                            )
+                            trySend(targets.mapNotNull { membersMap[it] })
+                        }
+                    listeners.add(breakReminderListener)
+                }
+            }
         }
 
         awaitClose { 

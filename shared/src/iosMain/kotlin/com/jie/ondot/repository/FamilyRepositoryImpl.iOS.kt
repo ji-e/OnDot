@@ -4,6 +4,7 @@ import cocoapods.FirebaseFirestoreInternal.FIRFieldValue
 import cocoapods.FirebaseFirestoreInternal.FIRFirestore
 import cocoapods.FirebaseFirestoreInternal.FIRListenerRegistrationProtocol
 import cocoapods.FirebaseFirestoreInternal.FIRQueryDocumentSnapshot
+import com.jie.ondot.model.BreakReminderSetting
 import com.jie.ondot.model.Family
 import com.jie.ondot.model.FamilyMember
 import com.jie.ondot.model.Status
@@ -12,6 +13,7 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSDate
@@ -243,6 +245,32 @@ class FamilyRepositoryImpl(
 
             (statusListener as? FIRListenerRegistrationProtocol)?.let { listeners.add(it) }
             (userListener as? FIRListenerRegistrationProtocol)?.let { listeners.add(it) }
+            
+            // 휴식 알림 설정 구독 추가
+            val familyIdJob = launch {
+                observeMyFamily().collectLatest { family ->
+                    val familyId = family?.familyId ?: return@collectLatest
+                    val breakReminderListener = db.collectionWithPath("families")
+                        .documentWithPath(familyId)
+                        .collectionWithPath("breakReminderSettings")
+                        .documentWithPath(uid)
+                        .addSnapshotListener { snap, _ ->
+                            val data = snap?.data() as? Map<String, Any?>
+                            val current = membersMap[uid] ?: FamilyMember(uid = uid)
+                            membersMap[uid] = current.copy(
+                                breakReminderSetting = data?.let { d ->
+                                    BreakReminderSetting(
+                                        enabled = d["enabled"] as? Boolean ?: false,
+                                        startDate = (d["startDate"] as? NSNumber)?.longValue ?: 0L,
+                                        endDate = (d["endDate"] as? NSNumber)?.longValue ?: 0L
+                                    )
+                                }
+                            )
+                            trySend(targets.mapNotNull { membersMap[it] })
+                        }
+                    (breakReminderListener as? FIRListenerRegistrationProtocol)?.let { listeners.add(it) }
+                }
+            }
         }
 
         awaitClose { 
