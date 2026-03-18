@@ -2,6 +2,8 @@ package com.jie.ondot.di
 
 import com.jie.ondot.repository.AuthRepository
 import com.jie.ondot.repository.AuthRepositoryImpl
+import com.jie.ondot.repository.BreakReminderRepository
+import com.jie.ondot.repository.BreakReminderRepositoryImpl
 import com.jie.ondot.repository.DnDSettingsRepository
 import com.jie.ondot.repository.DnDSettingsRepositoryImpl
 import com.jie.ondot.repository.FamilyRepository
@@ -40,6 +42,10 @@ actual val platformModule = module {
 
     single<DnDSettingsRepository> {
         DnDSettingsRepositoryImpl()
+    }
+
+    single<BreakReminderRepository> {
+        BreakReminderRepositoryImpl()
     }
 
     single<VersionRepository> {

@@ -17,4 +17,8 @@ class NotificationSettingViewModel : BaseViewModel<NotificationSettingUiState>()
     fun navigateToDnDNotificationSetting() {
         postSideEffect { NotificationSettingSideEffect.NavigateToDnDNotificationSetting }
     }
+
+    fun navigateToBreakReminder() {
+        postSideEffect { NotificationSettingSideEffect.NavigateToBreakReminder }
+    }
 }
