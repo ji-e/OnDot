@@ -1,5 +1,6 @@
 package com.jie.ondot.base
 
+import io.github.aakira.napier.Napier
 import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -60,7 +61,7 @@ class RealContainer<S>(
                 .receiveAsFlow()
                 .catch { cause ->
                     // SideEffect 처리 플로우에서 오류 발생 시 로그 출력
-                    println("SideEffect flow error: $cause")
+                    Napier.e("SideEffect flow error", cause)
                 }.collect { sideEffect ->
                     val currentTime = kotlin.time.Clock.System.now().toEpochMilliseconds()
                     val lastEmitTime: Long?
@@ -79,7 +80,7 @@ class RealContainer<S>(
                     }
 
                     if (shouldEmit) {
-                        println("새로운 SideEffect 발행: $sideEffect")
+                        Napier.d("새로운 SideEffect 발행: $sideEffect")
 
                         // emit 함수는 suspend 함수이며, UI에서 구독(collect)이 지연되면 다음 emit이 지연될 수 있습니다.
                         // 이를 방지하기 위해 Channel을 사용하여 이벤트를 버퍼링합니다.
@@ -95,7 +96,7 @@ class RealContainer<S>(
                             // 코루틴 취소는 정상적인 동작이므로 다시 던짐
                             throw e
                         } catch (e: Exception) {
-                            println("SideEffect 발행 실패: $e, sideEffect: $sideEffect")
+                            Napier.e("SideEffect 발행 실패", e)
                         }
 
                         // 오래된 SideEffect 기록 정리 (10초 이상 경과)
@@ -112,7 +113,7 @@ class RealContainer<S>(
                     } else {
                         val timeSinceLastEmit =
                             if (lastEmitTime != null) currentTime - lastEmitTime else 0
-                        println("중복 SideEffect 무시됨 (${timeSinceLastEmit}ms 경과): $sideEffect")
+                        Napier.v("중복 SideEffect 무시됨 (${timeSinceLastEmit}ms 경과): $sideEffect")
                     }
                 }
         }
@@ -180,7 +181,7 @@ class RealContainer<S>(
         runCatching {
             sideEffectChannel.close()
         }.onFailure { cause ->
-            println("sideEffectChannel 종료 실패: $cause")
+            Napier.e("sideEffectChannel 종료 실패", cause)
         }
         scope.cancel()
     }
