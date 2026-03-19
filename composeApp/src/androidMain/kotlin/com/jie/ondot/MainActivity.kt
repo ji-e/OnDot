@@ -39,8 +39,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Napier 초기화
-        Napier.base(DebugAntilog())
+        // Napier 초기화: 디버그 빌드에서만 로그가 출력되도록 설정
+        if (BuildConfig.DEBUG) {
+            Napier.base(DebugAntilog())
+        }
 
         loadKoinModules(
             module {

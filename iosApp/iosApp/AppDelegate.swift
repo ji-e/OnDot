@@ -42,8 +42,6 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
     private func updateLastActiveAt() {
         guard let uid = Auth.auth().currentUser?.uid else { return }
         let now = Int64(Date().timeIntervalSince1970 * 1000)
-        // 안드로이드와 필드명을 맞추기 위해 lastPhoneUsedAt 사용 (기존 lastActiveAt 요청이었으나 통일성을 위해 권장)
-        // 만약 반드시 lastActiveAt이어야 한다면 수정 가능합니다.
         Firestore.firestore()
             .collection("users")
             .document(uid)
@@ -85,7 +83,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, MessagingDelegate, UNUserNot
     // FCM 토큰 갱신 → Firestore 저장
     func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         guard let token = fcmToken else { return }
+        #if DEBUG
         print("✅ FCM Token: \(token)")
+        #endif
 
         Task {
             await saveFcmTokenToFirestore(token: token)

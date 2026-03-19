@@ -78,23 +78,25 @@ kotlin {
             implementation(libs.firebase.analytics)
         }
 
-        commonMain.dependencies {
-            implementation(libs.compose.runtime)
-            implementation(libs.compose.foundation)
-            implementation(libs.compose.material3)
-            implementation(libs.compose.ui)
-            implementation(libs.compose.components.resources)
-            implementation(libs.compose.uiToolingPreview)
-            implementation(libs.androidx.lifecycle.viewmodelCompose)
-            implementation(libs.androidx.lifecycle.runtimeCompose)
-            implementation(libs.androidx.navigation.compose)
-            implementation(libs.bundles.koin.common)
-            implementation(libs.kotlinx.datetime)
-            implementation(libs.kotlinx.atomicfu)
-            implementation(libs.napier)
-            implementation(libs.compottie)
-            implementation(libs.compottie.dot)
-            implementation(projects.shared)
+        commonMain {
+            dependencies {
+                implementation(libs.compose.runtime)
+                implementation(libs.compose.foundation)
+                implementation(libs.compose.material3)
+                implementation(libs.compose.ui)
+                implementation(libs.compose.components.resources)
+                implementation(libs.compose.uiToolingPreview)
+                implementation(libs.androidx.lifecycle.viewmodelCompose)
+                implementation(libs.androidx.lifecycle.runtimeCompose)
+                implementation(libs.androidx.navigation.compose)
+                implementation(libs.bundles.koin.common)
+                implementation(libs.kotlinx.datetime)
+                implementation(libs.kotlinx.atomicfu)
+                implementation(libs.napier)
+                implementation(libs.compottie)
+                implementation(libs.compottie.dot)
+                implementation(projects.shared)
+            }
         }
 
         commonTest.dependencies {
@@ -113,6 +115,8 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = appVersionCode.toInt()
         versionName = appVersionName
+
+        buildConfigField("boolean", "DEBUG", "true")
     }
     packaging {
         resources {
@@ -121,12 +125,24 @@ android {
     }
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            buildConfigField("boolean", "DEBUG", "false")
+        }
+        getByName("debug") {
+            buildConfigField("boolean", "DEBUG", "true")
         }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+    buildFeatures {
+        buildConfig = true
     }
 }
 
