@@ -4,6 +4,20 @@
 
 OnDot은 가족 구성원이 짧은 감정 이모지로 현재 상태를 전하고, 서로의 안부와 상태 변화를 확인하는 **가족 안부 커뮤니케이션 앱**입니다. Android와 iOS를 Compose Multiplatform으로 함께 지원합니다.
 
+## 📱 스크린샷
+
+| 온보딩 | 홈 | 우리 |
+|:---:|:---:|:---:|
+| <img src="docs/01_onboarding.png" width="220"/> | <img src="docs/02_home.png" width="220"/> | <img src="docs/03_family.png" width="220"/> |
+| 따뜻한 점 하나, 온점 | "나 잘 있어요" — 탭 한 번 안부 | 우리 3명, 함께하는 중 |
+
+| 흔적 | 구성원 상세 | 안심 알림 |
+|:---:|:---:|:---:|
+| <img src="docs/04_trace.png" width="220"/> | <img src="docs/05_member.png" width="220"/> | <img src="docs/06_safety_alert.png" width="220"/> |
+| 캘린더 기반 상태 기록 | 구성원 상태 + 온점 보내기 | 미응답 안심 알림 설정 |
+
+> Android · iOS 동일 코드베이스 (Kotlin Multiplatform + Compose Multiplatform)
+
 ## 소개
 
 - **한 번의 탭으로 안부 전하기** — "잘 있어요 / 괜찮아요 / 그냥 그래요 / 피곤해요 / 아파요 / 보고 싶어요" 6가지 상태 이모지 중 하나를 골라 가족에게 전송합니다.
